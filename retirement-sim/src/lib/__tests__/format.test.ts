@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatKrw, formatPct } from '../format';
+import { formatKrw, formatPct, formatWon } from '../format';
 
 describe('format', () => {
   it('formatKrw', () => {
@@ -35,5 +35,10 @@ describe('format', () => {
     expect(formatPct(-0.0001)).toBe('0.0%');
     expect(formatPct(-0.004, 0)).toBe('0%');
     expect(formatPct(-0.0006)).toBe('-0.1%');
+  });
+  it('formatWon', () => {
+    expect(formatWon(1_234_567.4)).toBe('1,234,567원');
+    expect(formatWon(-0.3)).toBe('0원');
+    expect(formatWon(-1_500)).toBe('-1,500원');
   });
 });

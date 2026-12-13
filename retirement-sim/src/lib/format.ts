@@ -27,3 +27,10 @@ export function formatPct(n: number, digits = 1): string {
   const s = (n * 100).toFixed(digits);
   return `${Number(s) === 0 ? s.replace('-', '') : s}%`;
 }
+
+/** 금액(원) → '1,234,567원' (툴팁·표용 원 단위 전체 표기). */
+export function formatWon(n: number): string {
+  if (!Number.isFinite(n)) return '-';
+  const won = Math.round(Math.abs(n));
+  return `${n < 0 && won !== 0 ? '-' : ''}${groupThousands(String(won))}원`;
+}

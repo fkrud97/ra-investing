@@ -1,0 +1,147 @@
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { exportScenarioJson, importScenarioJson } from '../state/persistence';
+import { useSimStore } from '../state/store';
+
+export interface TabDef { id: string; title: string }
+
+interface Props {
+  tabs: TabDef[];
+  activeId: string;
+  onSelect(id: string): void;
+  children: ReactNode;
+}
+
+const buttonClass =
+  'rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm hover:bg-[var(--page)] cursor-pointer';
+
+function formatTime(ms: number): string {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function downloadJson(text: string, filename: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export function Layout({ tabs, activeId, onSelect, children }: Props) {
+  const lastSavedAt = useSimStore((s) => s.lastSavedAt);
+  const [importError, setImportError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  const onImport = async (file: File | undefined) => {
+    if (!file) return;
+    const r = importScenarioJson(await file.text());
+    if (r.ok) {
+      useSimStore.getState().replaceScenario(r.scenario);
+      setImportError(null);
+    } else {
+      setImportError(r.error);
+    }
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    let next: number | null = null;
+    if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabs.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    onSelect(tabs[next].id);
+    tabRefs.current[tabs[next].id]?.focus();
+  };
+
+  return (
+    <div className="mx-auto flex min-h-screen max-w-7xl flex-col gap-4 p-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold">한국형 다계좌 ETF 은퇴 시뮬레이터</h1>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-[var(--text-secondary)]" aria-live="polite">
+            {lastSavedAt === null ? '자동 저장' : `저장됨 ✓ ${formatTime(lastSavedAt)}`}
+          </span>
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() => downloadJson(exportScenarioJson(useSimStore.getState().scenario), 'retirement-scenario.json')}
+          >
+            내보내기
+          </button>
+          <button type="button" className={buttonClass} onClick={() => fileRef.current?.click()}>
+            가져오기
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            aria-label="시나리오 가져오기"
+            className="sr-only"
+            tabIndex={-1}
+            onChange={(e) => void onImport(e.target.files?.[0])}
+          />
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() => {
+              if (window.confirm('현재 시나리오를 예시 기본값으로 되돌릴까요?')) useSimStore.getState().resetToDefault();
+            }}
+          >
+            초기화
+          </button>
+        </div>
+      </header>
+
+      {importError && (
+        <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-[var(--status-critical)] bg-[var(--critical-wash)] px-4 py-3 text-sm">
+          <span>
+            <strong className="text-[var(--critical-text)]">가져오기 실패:</strong> {importError} (기존 시나리오는 그대로 유지됩니다)
+          </span>
+          <button type="button" className="text-[var(--text-secondary)]" aria-label="오류 닫기" onClick={() => setImportError(null)}>
+            ✕
+          </button>
+        </div>
+      )}
+
+      <div role="tablist" aria-label="화면" className="flex flex-wrap gap-1 border-b border-[var(--border)]">
+        {tabs.map((t, i) => {
+          const selected = t.id === activeId;
+          return (
+            <button
+              key={t.id}
+              ref={(el) => {
+                tabRefs.current[t.id] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={selected}
+              aria-controls={`panel-${t.id}`}
+              tabIndex={selected ? 0 : -1}
+              className={`-mb-px cursor-pointer border-b-2 px-3 py-2 text-sm ${
+                selected
+                  ? 'border-[var(--accent)] font-semibold text-[var(--text-primary)]'
+                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+              onClick={() => onSelect(t.id)}
+              onKeyDown={(e) => onTabKey(e, i)}
+            >
+              {t.title}
+            </button>
+          );
+        })}
+      </div>
+
+      <main role="tabpanel" id={`panel-${activeId}`} aria-labelledby={`tab-${activeId}`} tabIndex={0}>
+        {children}
+      </main>
+    </div>
+  );
+}
