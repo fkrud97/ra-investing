@@ -6,7 +6,9 @@ export interface Etf { id:string; name:string; ticker:string; listing:'KR'|'US';
   pensionClass:PensionClass; equityRatio:number; taxableGainRatio:number; allowedAccounts:AccountKind[];
   isTR:boolean; distributionFreq:DistributionFreq; taxFreeRatio:number; expectedReturn:number;
   expectedYield:number; totalFee:number; isLeveraged:boolean; derivativeRiskOver40:boolean; isTDF:boolean;
-  asOf:string; verified:boolean; sources:string[]; notes?:string }
+  asOf:string; verified:boolean; sources:string[]; notes?:string;
+  distributionMonths?:number[];
+  distributionSchedule?:{ recordDayRule:string; payDayRule:string; asOf:string; verified:boolean; sources:string[] } }
 export interface HoldingTarget { etfId:string; weight:number }
 export interface Account { id:string; kind:AccountKind; label:string; subtype?:'DC'|'IRP'; isaType?:'general'|'seomin';
   initialBalance:number; initialCostBasis?:number; monthlyContribution:number; holdings:HoldingTarget[];

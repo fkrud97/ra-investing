@@ -1,4 +1,7 @@
-import type { Account, Etf, HoldingTarget } from '../types';
+import { REGULATION_PRESETS } from '../../config/regulation';
+import { growAndDistribute, type MonthCtx } from '../accumulate';
+import type { AccountState } from '../state';
+import type { Account, Etf, HoldingTarget, Options } from '../types';
 
 export function makeEtf(overrides: Partial<Etf> = {}): Etf {
   return {
@@ -43,4 +46,25 @@ export function makeAccount(kind: Account['kind'], holdings: HoldingTarget[], ov
   return {
     id: `${kind}-1`, kind, label: kind, initialBalance: 10_000_000, monthlyContribution: 500_000, holdings, ...overrides,
   };
+}
+
+export const REG = REGULATION_PRESETS[0];
+
+export function makeCtx(etfs: Etf[], overrides: Partial<MonthCtx> = {}, opts: Partial<Options> = {}): MonthCtx {
+  return {
+    monthIndex: 0, calendarYear: 2027, calendarMonth: 1, age: 40, etfs: etfMap(...etfs), reg: REG,
+    options: {
+      reinvestDistributions: true, reinvestTaxRefund: false, harvestUsGainsAnnually: false, lifeAnnuity: false,
+      retirementIncomeTaxRate: 0.05, targetMonthlyWithdrawalReal: 0, showReal: false, ...opts,
+    },
+    ...overrides,
+  };
+}
+
+export function runMonths(s: AccountState, n: number, ctx: MonthCtx): AccountState {
+  let cur = s;
+  for (let i = 0; i < n; i++) {
+    cur = growAndDistribute(cur, { ...ctx, monthIndex: i, calendarMonth: (i % 12) + 1 }).s;
+  }
+  return cur;
 }

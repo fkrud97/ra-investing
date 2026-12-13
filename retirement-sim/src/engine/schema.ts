@@ -27,6 +27,16 @@ export const EtfSchema = z.object({
   verified: z.boolean(),
   sources: z.array(z.string()),
   notes: z.string().optional(),
+  distributionMonths: z.array(z.number().int().min(1).max(12)).optional(),
+  distributionSchedule: z
+    .object({
+      recordDayRule: z.string(),
+      payDayRule: z.string(),
+      asOf: z.string(),
+      verified: z.boolean(),
+      sources: z.array(z.string()),
+    })
+    .optional(),
 });
 
 const HoldingTargetSchema = z.object({ etfId: z.string(), weight: num });
