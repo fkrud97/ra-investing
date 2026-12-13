@@ -191,7 +191,8 @@ monthlyPriceGrowth(etf:Etf): number   // 비TR: (1+expectedReturn−totalFee−e
 growHolding(h:HoldingState, etf:Etf): HoldingState
   // gain = value*g. 비TR: deferred += gain*taxableGainRatio.
   // TR: yieldPart = value*((1+expectedYield)^(1/12)−1); deferred += (gain−yieldPart)*taxableGainRatio + yieldPart*(1−taxFreeRatio)
-isDistributionMonth(freq:DistributionFreq, calendarMonth:number): boolean // monthly 전부, quarterly 3/6/9/12, semiannual 6/12, annual 12, none 없음
+isDistributionMonth(freq:DistributionFreq, calendarMonth:number, months?:number[]): boolean // months 있으면 그 달들, 없으면 monthly 전부, quarterly 3/6/9/12, semiannual 6/12, annual 12, none 없음
+  // 이 Task에서 types.ts Etf에 선택 필드 `distributionMonths?: number[]`, `distributionSchedule?: { recordDayRule:string; payDayRule:string; asOf:string; verified:boolean; sources:string[] }` 추가(EtfSchema도). distributionGross는 etf.distributionMonths를 넘긴다(횟수 = months.length).
 distributionGross(h:HoldingState, etf:Etf, calendarMonth:number): number   // isTR이면 0, 아니면 value*expectedYield/횟수
 buy(h:HoldingState, amount:number): HoldingState
 sell(h:HoldingState, amount:number): { h:HoldingState; basisSold:number; deferredSold:number } // 비례 매도
@@ -219,7 +220,7 @@ ISA 과세소득 가격분: `growHolding`의 gain×taxableGainRatio를 ISA에서
 // 3) 같은 조건 pension_savings → 1e6*1.01**12 ; 4) 재투자 OFF taxable_kr → holding 1e6, cash 101,520
 // 5) taxFreeRatio .5 → 1e6*(1+0.01*(1-0.077))**12
 // 6) TR return .12 yield .12 taxableGainRatio 0 taxFreeRatio 0 → value ≈1,120,000, deferredTaxable ≈120,000 (toBeCloseTo(…,0))
-// 7) 분기 분배: isDistributionMonth('quarterly',3)===true, ('quarterly',4)===false
+// 7) 분기 분배: isDistributionMonth('quarterly',3)===true, ('quarterly',4)===false, ('quarterly',4,[1,4,7,10])===true
 // 8) blockNewBuys: dc 계좌 risky 800k/safe 200k, 적립 100k → risky 800k, safe 300k
 // 9) blockNewBuys 미발동: risky 600k/safe 400k, 목표 .7/.3, 적립 100k → +70k/+30k
 // 10) forceRebalance: risky 800k/safe 200k → 700k/300k
@@ -394,7 +395,7 @@ expect(formatPct(0.0525)).toBe('5.3%');
 
 **Files:** `src/App.tsx`, `src/ui/Layout.tsx`, `src/ui/tabs/SimulatorTab.tsx`, `src/ui/components/{KpiCard,ComparisonChart,AccountAreaChart,WarningList,ProfileForm,NumberField}.tsx`, `src/ui/chartTheme.ts`
 - 구현 전 `dataviz` 스킬을 Skill 도구로 읽고 팔레트·마크·툴팁 규칙을 `chartTheme.ts`에 반영.
-- 탭: 시뮬레이터 / 계좌·포트폴리오 / 인출 계획 / ETF 프리셋 / 규제 시나리오. 헤더 우측: “저장됨” 표시, Export(파일 다운로드 `retirement-scenario.json`), Import(파일 선택 → `importScenarioJson`, 실패 시 오류 배너).
+- 탭: 시뮬레이터 / 계좌·포트폴리오 / 인출 계획 / ETF 프리셋 / 규제 시나리오 / 배당 캘린더(Task 12b에서 내용 구현, 여기서는 탭 자리만). 헤더 우측: “저장됨” 표시, Export(파일 다운로드 `retirement-scenario.json`), Import(파일 선택 → `importScenarioJson`, 실패 시 오류 배너).
 - 시뮬레이터 탭: ProfileForm(현재/은퇴/연금개시/종료 나이, 연봉·상승률, 물가, 적립 증액률, 기타 월소득, 실질 토글, 재투자 토글, 환급 재투자 토글+대상, US 수확 토글, 종신형 토글+경고 문구 “연금저축펀드/IRP는 종신형 선택 불가, 보험사 종신연금 이전 가정”, 퇴직소득세 실효세율). KPI 4개: 은퇴 시 세후 실질자산, 평생 Tax-Alpha(보조: 은퇴 시점), 월 인출 가능액(실질, solveMaxWithdrawal), 자산 고갈 나이(없으면 “종료 나이까지 유지”). ComparisonChart: x=나이, y=afterTaxValue(Real 토글), 3선(절세+재투자 / 전액 일반 / 배당 미재투자), 은퇴 나이 기준선. AccountAreaChart: base.years byAccount 누적 영역. WarningList: validation errors/warnings + result.warnings, 미검증 프리셋 사용 시 경고.
 - [ ] **Step 1: 실패 테스트** (`src/ui/__tests__/app.test.tsx`, jsdom; Recharts는 `ResponsiveContainer`를 테스트에서 고정 크기로 모킹)
 ```tsx
@@ -435,9 +436,28 @@ expect(screen.getByRole('tab', {name:'인출 계획'})).toBeInTheDocument();
 ```
 - [ ] **Step 2–4:** FAIL→구현→PASS. **Step 5: Commit** `feat(ui): withdrawal plan, ETF preset manager, regulation comparison`
 
+### Task 12b: 배당 캘린더 (`src/engine/dividendCalendar.ts`, `src/ui/tabs/DividendCalendarTab.tsx`) — 스펙 6-1절
+
+**Interfaces — Produces:**
+```ts
+export interface CalendarCell { month:number; gross:number; netByKind:Partial<Record<AccountKind, number>> }
+distributionCalendar(etf:Etf, amount:number, kinds:AccountKind[]): CalendarCell[]  // 12개 셀(1~12월), 가격 변동 없음 가정, gross=distributionGross({value:amount…}, etf, m), net = gross − distributionTax(gross, etf, kind); kinds 중 canHold 실패는 제외
+```
+- 데이터: `docs/superpowers/research/distributionSchedule.research.json`의 `distributionMonths`·`recordDayRule`·`payDayRule`·`asOf`·`verified`·`sources`를 `etfPresets.json` 각 항목의 `distributionMonths`/`distributionSchedule`로 병합(검증 안 된 항목은 verified:false 유지).
+- UI: 행=분배 ETF, 열=1~12월 달력 그리드(분배 월 표시, 툴팁 기준일 규칙, 미확인 배지), ETF·금액 선택 → 계좌별 월 세후 수령 표 + 묶음 막대차트(dataviz 규칙), 금액 기본값 = 시나리오 내 해당 ETF 보유 금액 합(초기잔액 기준) 없으면 10,000,000.
+- [ ] **Step 1: 실패 테스트** (`dividendCalendar.test.ts`, `calendar.test.tsx`)
+```ts
+// 월배당 yield .12, taxFreeRatio 0, 12,000,000 → 매월 gross 120,000, taxable_kr net 101,520, isa net 120,000
+// 커버드콜 taxFreeRatio .8, 월 gross 100,000 → taxable_kr net 96,920
+// 분기 distributionMonths [1,4,7,10] → 1·4·7·10월만 gross>0
+// US ETF + kinds ['taxable_kr','taxable_us'] → netByKind에 taxable_us만(net = gross*0.85)
+// UI: 탭 렌더 시 '배당 캘린더' 제목, verified:false ETF 행에 '미확인' 배지
+```
+- [ ] **Step 2–4:** FAIL→구현→PASS. **Step 5: Commit** `feat(sim): dividend calendar with per-account after-tax payouts`
+
 ### Task 13: 최종 검증
 
 - [ ] `cd retirement-sim && npm run lint && npx tsc -b && npm test && npm run build` 모두 통과.
-- [ ] `npx vite preview` 후 Playwright로 5개 탭 스크린샷(deviceScaleFactor 1) 확인, 콘솔 오류 0.
+- [ ] `npx vite preview` 후 Playwright로 6개 탭 스크린샷(deviceScaleFactor 1) 확인, 콘솔 오류 0.
 - [ ] `retirement-sim/README.md`: 실행 방법, 가정·단순화 목록(스펙 1절 비목표, 7-1절), 규정 기준일·출처.
 - [ ] Commit `docs(sim): README with assumptions and sources`

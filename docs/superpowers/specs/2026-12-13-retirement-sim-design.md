@@ -195,6 +195,15 @@ validateScenario(...): ValidationIssue[]   // 편입 불가, 70% 초과, 납입 
 - 차트 규칙은 `dataviz` 스킬 기준(일관된 팔레트, 범례, 툴팁, 다크/라이트 대비).
 - 숫자 표기: 억/만 원 단위 축약(예: 12.3억), 툴팁은 원 단위.
 
+
+## 6-1. 배당 캘린더 탭 (2026-12-13 사용자 추가 요청)
+
+- 새 탭 “배당 캘린더”: 프리셋+사용자 ETF 중 분배가 있는 ETF(월·분기·반기·연, 커버드콜 포함)의 분배 일정을 12개월 달력(행=ETF, 열=1~12월)으로 표시. 셀에 기준일 규칙(예: 월말 영업일) 툴팁.
+- 계좌별 세후 수령액: 사용자가 ETF와 투자 금액(기본: 현재 시나리오에서 그 ETF 보유 금액 합, 없으면 1,000만 원)을 고르면, 같은 분배금이 taxable_kr(15.4%, taxFreeRatio 반영) / taxable_us(15%) / ISA·연금저축·DC/IRP(0%, 과세이연)에서 월별 세후로 얼마인지 표·막대차트로 표시. 계좌 종류는 `canHold`로 편입 가능한 것만.
+- 엔진 순수 함수 `distributionCalendar(etf, amount, kinds)`가 기존 `distributionGross`/`distributionTax`/`isDistributionMonth`를 재사용.
+- 데이터: `Etf`에 선택 필드 `distributionMonths?: number[]`(기준일이 속한 달), `distributionSchedule?: { recordDayRule; payDayRule; asOf; verified; sources }` 추가. `distributionMonths`가 있으면 엔진 분배 타이밍도 이를 따른다(없으면 주기별 기본 달). 확인 안 된 일정은 `verified:false`, UI에서 “미확인” 배지.
+- 순서: 핵심 엔진·대시보드 이후.
+
 ## 7. 테스트 전략
 - 엔진: Vitest 단위 테스트를 먼저 작성(TDD). 손계산 가능한 최소 시나리오(1계좌·1ETF·1~3년)로 정확값 검증 + 경계값(1,500만 정확히, 250만 공제, 비과세 한도, 혼합 주식비중 0.5 정확히, 70% 정확히).
 - 스키마: zod round-trip(Export→Import 동일성).
