@@ -32,3 +32,10 @@ describe('initAccountState', () => {
     expect([ps.bucket1, ps.bucket2]).toEqual([0, 0]);
   });
 });
+
+describe('initAccountState counters', () => {
+  it('annual counters start at 0', () => {
+    const s = initAccountState(makeAccount('isa', []), m);
+    expect([s.realizedUsGainThisYear, s.personalContribThisYear, s.isaConversionThisYear]).toEqual([0, 0, 0]);
+  });
+});

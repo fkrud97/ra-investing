@@ -4,7 +4,7 @@ import type { Account, AccountKind, Etf } from './types';
 export interface AccountState {
   id: string; kind: AccountKind; cash: number; holdings: HoldingState[];
   bucket1: number; bucket2: number; isaStartMonth: number; isaTaxableIncome: number; pensionYearOffset: number;
-  realizedUsGainThisYear: number; personalContribThisYear: number;
+  realizedUsGainThisYear: number; personalContribThisYear: number; isaConversionThisYear: number;
 }
 
 /** Holdings whose ETF is unknown in `etfs` (and any unallocated weight) stay in cash. */
@@ -25,7 +25,7 @@ export function initAccountState(a: Account, etfs: Map<string, Etf>): AccountSta
     isaStartMonth: a.isaElapsedMonths ? -a.isaElapsedMonths : 0,
     isaTaxableIncome: a.initialIsaTaxableIncome ?? 0,
     pensionYearOffset: a.pensionYearOffset ?? 0,
-    realizedUsGainThisYear: 0, personalContribThisYear: 0,
+    realizedUsGainThisYear: 0, personalContribThisYear: 0, isaConversionThisYear: 0,
   };
 }
 

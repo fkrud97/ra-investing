@@ -8,7 +8,7 @@ import { cd, makeCtx, makeEtf, nasdaq, runMonths } from './fixtures';
 const H = (etfId: string, value: number, costBasis = value): HoldingState => ({ etfId, value, costBasis, deferredTaxable: 0 });
 const S = (kind: AccountState['kind'], holdings: HoldingState[], cash = 0): AccountState => ({
   id: 'a', kind, cash, holdings, bucket1: 0, bucket2: 0, isaStartMonth: 0, isaTaxableIncome: 0,
-  pensionYearOffset: 0, realizedUsGainThisYear: 0, personalContribThisYear: 0,
+  pensionYearOffset: 0, realizedUsGainThisYear: 0, personalContribThisYear: 0, isaConversionThisYear: 0,
 });
 const flat = (o: Partial<Etf> = {}) => makeEtf({ id: 'f', expectedReturn: 0.1, totalFee: 0, expectedYield: 0, ...o });
 const mdist = (o: Partial<Etf> = {}) => flat({ expectedReturn: 0.12, expectedYield: 0.12, distributionFreq: 'monthly', ...o });
