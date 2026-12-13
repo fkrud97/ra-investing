@@ -42,6 +42,16 @@ export function AccountCard({ account, scenario, etfs, regulation, onSave, onRem
   const [draft, setDraft] = useState<Account>(account);
   const [rejected, setRejected] = useState(false);
   const [savedAt, setSavedAt] = useState(false);
+  // 저장소의 계좌가 바뀌면(저장·가져오기·참조 정리) 초안을 맞춘다. 마운트는 유지.
+  const [prevAccount, setPrevAccount] = useState(account);
+  if (prevAccount !== account) {
+    setPrevAccount(account);
+    if (JSON.stringify(draft) === JSON.stringify(prevAccount)) setDraft(account);
+  }
+  const existingIds = new Set(scenario.accounts.map((a) => a.id));
+  if (draft.isaMaturityTargetId && !existingIds.has(draft.isaMaturityTargetId)) {
+    setDraft({ ...draft, isaMaturityTargetId: undefined });
+  }
   const set = (patch: Partial<Account>) => {
     setDraft((d) => ({ ...d, ...patch }));
     setRejected(false);
@@ -129,7 +139,11 @@ export function AccountCard({ account, scenario, etfs, regulation, onSave, onRem
                   id={id}
                   className={inputClass}
                   value={draft.isaMaturityAction ?? 'toTaxable'}
-                  onChange={(e) => set({ isaMaturityAction: e.target.value as 'toPension' | 'toTaxable' })}
+                  onChange={(e) => {
+                    const action = e.target.value as 'toPension' | 'toTaxable';
+                    const target = scenario.accounts.find((a) => a.kind === (action === 'toPension' ? 'pension_savings' : 'taxable_kr'));
+                    set({ isaMaturityAction: action, isaMaturityTargetId: target?.id });
+                  }}
                 >
                   <option value="toPension">연금계좌로 전환</option>
                   <option value="toTaxable">일반계좌로 인출</option>
@@ -145,7 +159,9 @@ export function AccountCard({ account, scenario, etfs, regulation, onSave, onRem
                   onChange={(e) => set({ isaMaturityTargetId: e.target.value || undefined })}
                 >
                   <option value="">지정 안 함</option>
-                  {otherAccounts.map((a) => (
+                  {otherAccounts
+                    .filter((a) => a.kind === ((draft.isaMaturityAction ?? 'toTaxable') === 'toPension' ? 'pension_savings' : 'taxable_kr'))
+                    .map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.label}
                     </option>

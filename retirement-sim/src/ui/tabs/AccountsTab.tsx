@@ -11,7 +11,7 @@ export function AccountsTab() {
 
   const add = () => {
     const s = useSimStore.getState();
-    s.upsertAccount(makeAccount(kind, s.scenario.accounts));
+    s.upsertAccount(makeAccount(kind, s.scenario.accounts, etfs));
   };
 
   const remove = (id: string) => {
@@ -72,7 +72,7 @@ export function AccountsTab() {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {scenario.accounts.map((a) => (
           <AccountCard
-            key={`${a.id}:${JSON.stringify(a)}`}
+            key={a.id}
             account={a}
             scenario={scenario}
             etfs={etfs}

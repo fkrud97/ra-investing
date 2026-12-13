@@ -48,7 +48,9 @@ export function HoldingsEditor({ kind, holdings, etfs, onChange }: Props) {
                       {etf ? `${optionText(etf)} — 편입 불가` : `${h.etfId} — 알 수 없는 ETF`}
                     </option>
                   )}
-                  {allowed.map((e) => (
+                  {allowed
+                    .filter((e) => e.id === h.etfId || !holdings.some((o, j) => j !== i && o.etfId === e.id))
+                    .map((e) => (
                     <option key={e.id} value={e.id}>
                       {optionText(e)}
                     </option>

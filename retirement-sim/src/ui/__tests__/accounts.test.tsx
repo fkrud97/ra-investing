@@ -51,7 +51,7 @@ describe('AccountsTab', () => {
 
   it('marks unverified presets with (미확인)', () => {
     render(<AccountsTab />);
-    const select = within(card('ISA(중개형)')).getAllByRole('combobox', { name: /종목/ })[0];
+    const select = within(card('ISA(중개형)')).getAllByRole('combobox', { name: /종목/ })[1];
     const sol = within(select).getAllByRole('option').find((o) => (o.textContent ?? '').includes('446720'));
     expect(sol?.textContent).toContain('(미확인)');
   });
@@ -126,5 +126,45 @@ describe('AccountsTab', () => {
     fireEvent.change(within(kr).getByLabelText('월 적립액'), { target: { value: '450000' } });
     fireEvent.click(within(kr).getByRole('button', { name: '저장' }));
     expect(acct('taxable-kr').monthlyContribution).toBe(450000);
+  });
+
+  it('does not remount the card on save: focus stays and 저장됨 is shown', () => {
+    render(<AccountsTab />);
+    const kr = card('일반(국내)');
+    fireEvent.change(within(kr).getByLabelText('월 적립액'), { target: { value: '450000' } });
+    const save = within(kr).getByRole('button', { name: '저장' });
+    save.focus();
+    fireEvent.click(save);
+    expect(within(card('일반(국내)')).getByRole('button', { name: '저장' })).toBe(save);
+    expect(document.activeElement).toBe(save);
+    expect(within(kr).getByText('저장됨')).toBeInTheDocument();
+  });
+
+  it('excludes ETFs used in other rows from a row select', () => {
+    render(<AccountsTab />);
+    const us = card('해외직투');
+    const first = within(us).getAllByRole('combobox', { name: /종목/ })[0];
+    const texts = within(first).getAllByRole('option').map((o) => o.textContent ?? '');
+    expect(texts.some((t) => t.includes('SCHD'))).toBe(false);
+    expect(texts.some((t) => t.includes('VOO'))).toBe(true);
+  });
+
+  it('maturity action switch picks a valid target and filters the target list', () => {
+    render(<AccountsTab />);
+    const isa = card('ISA(중개형)');
+    fireEvent.change(within(isa).getByLabelText('만기 처리'), { target: { value: 'toTaxable' } });
+    const target = within(isa).getByLabelText('만기 이전 대상 계좌') as HTMLSelectElement;
+    expect(target.value).toBe('taxable-kr');
+    expect(within(target).queryByRole('option', { name: '연금저축펀드' })).toBeNull();
+  });
+
+  it('clears a stale ISA target in an unsaved draft when the target account is removed', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<AccountsTab />);
+    const isa = card('ISA(중개형)');
+    fireEvent.change(within(isa).getByLabelText('월 적립액'), { target: { value: '1' } });
+    fireEvent.click(within(card('연금저축펀드')).getByRole('button', { name: '삭제' }));
+    expect((within(isa).getByLabelText('만기 이전 대상 계좌') as HTMLSelectElement).value).toBe('');
+    confirm.mockRestore();
   });
 });

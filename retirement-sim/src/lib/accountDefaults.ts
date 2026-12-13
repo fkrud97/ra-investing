@@ -1,4 +1,4 @@
-import type { Account, AccountKind } from '../engine';
+import { canHold, type Account, type AccountKind, type Etf } from '../engine';
 
 export const KIND_LABELS: Record<AccountKind, string> = {
   taxable_kr: '일반(국내)',
@@ -21,30 +21,40 @@ export function nextAccountId(accounts: Account[]): string {
   return `acc-${n}`;
 }
 
-export function makeAccount(kind: AccountKind, accounts: Account[]): Account {
+/** 기본 ETF id가 맵에 없거나 편입 불가면 첫 편입 가능 ETF로 대체 */
+function pick(id: string, kind: AccountKind, etfs?: Map<string, Etf>): string {
+  if (!etfs) return id;
+  const e = etfs.get(id);
+  if (e && canHold(e, kind).ok) return id;
+  for (const c of etfs.values()) if (canHold(c, kind).ok) return c.id;
+  return id;
+}
+
+export function makeAccount(kind: AccountKind, accounts: Account[], etfs?: Map<string, Etf>): Account {
+  const h = (id: string, w: number) => ({ etfId: pick(id, kind, etfs), weight: w });
   const base = {
     id: nextAccountId(accounts), kind, label: KIND_LABELS[kind],
     initialBalance: 0, monthlyContribution: 100_000,
   };
   switch (kind) {
     case 'taxable_kr':
-      return { ...base, holdings: [{ etfId: 'kodex-200', weight: 1 }] };
+      return { ...base, holdings: [h('kodex-200', 1)] };
     case 'taxable_us':
-      return { ...base, holdings: [{ etfId: 'voo', weight: 1 }] };
+      return { ...base, holdings: [h('voo', 1)] };
     case 'isa': {
       const pension = accounts.find((a) => a.kind === 'pension_savings');
       return {
         ...base, isaType: 'general', isaCycleYears: 3,
-        holdings: [{ etfId: 'tiger-us-sp500', weight: 1 }],
+        holdings: [h('tiger-us-sp500', 1)],
         ...(pension ? { isaMaturityAction: 'toPension' as const, isaMaturityTargetId: pension.id } : { isaMaturityAction: 'toTaxable' as const }),
       };
     }
     case 'pension_savings':
-      return { ...base, holdings: [{ etfId: 'tiger-us-sp500', weight: 1 }] };
+      return { ...base, holdings: [h('tiger-us-sp500', 1)] };
     case 'dc_irp':
       return {
         ...base, label: 'DC형 퇴직연금', subtype: 'DC', employerContributionRate: 1 / 12,
-        holdings: [{ etfId: 'tiger-us-sp500', weight: 0.7 }, { etfId: 'kodex-cd-rate-active', weight: 0.3 }],
+        holdings: [h('tiger-us-sp500', 0.7), h('kodex-cd-rate-active', 0.3)],
       };
   }
 }
