@@ -48,8 +48,9 @@ export function AccountCard({ account, scenario, etfs, regulation, onSave, onRem
     setPrevAccount(account);
     if (JSON.stringify(draft) === JSON.stringify(prevAccount)) setDraft(account);
   }
-  const existingIds = new Set(scenario.accounts.map((a) => a.id));
-  if (draft.isaMaturityTargetId && !existingIds.has(draft.isaMaturityTargetId)) {
+  const targetKind = (draft.isaMaturityAction ?? 'toTaxable') === 'toPension' ? 'pension_savings' : 'taxable_kr';
+  const targetOk = (id: string) => scenario.accounts.some((a) => a.id === id && a.id !== draft.id && a.kind === targetKind);
+  if (draft.kind === 'isa' && draft.isaMaturityTargetId && !targetOk(draft.isaMaturityTargetId)) {
     setDraft({ ...draft, isaMaturityTargetId: undefined });
   }
   const set = (patch: Partial<Account>) => {

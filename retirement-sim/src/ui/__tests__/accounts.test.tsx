@@ -3,6 +3,9 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountsTab } from '../tabs/AccountsTab';
 import { useSimStore } from '../../state/store';
+import { makeAccount } from '../../lib/accountDefaults';
+import { ETF_PRESETS } from '../../data/presets';
+import { buildEtfMap } from '../../engine';
 
 beforeEach(() => {
   act(() => useSimStore.getState().resetToDefault());
@@ -51,6 +54,7 @@ describe('AccountsTab', () => {
 
   it('marks unverified presets with (미확인)', () => {
     render(<AccountsTab />);
+    // index 1: SOL(미확인) is the ISA's second row; the first row's select excludes it (no duplicate rows).
     const select = within(card('ISA(중개형)')).getAllByRole('combobox', { name: /종목/ })[1];
     const sol = within(select).getAllByRole('option').find((o) => (o.textContent ?? '').includes('446720'));
     expect(sol?.textContent).toContain('(미확인)');
@@ -166,5 +170,38 @@ describe('AccountsTab', () => {
     fireEvent.click(within(card('연금저축펀드')).getByRole('button', { name: '삭제' }));
     expect((within(isa).getByLabelText('만기 이전 대상 계좌') as HTMLSelectElement).value).toBe('');
     confirm.mockRestore();
+  });
+
+  it('second row options exclude the first row ETF (and vice versa)', () => {
+    render(<AccountsTab />);
+    const sels = within(card('해외직투')).getAllByRole('combobox', { name: /종목/ });
+    const texts = (el: HTMLElement) => within(el).getAllByRole('option').map((o) => o.textContent ?? '');
+    expect(texts(sels[1]).some((t) => t.includes('VOO'))).toBe(false);
+    expect(texts(sels[1]).some((t) => t.includes('SCHD'))).toBe(true);
+    expect(texts(sels[0]).some((t) => t.includes('SCHD'))).toBe(false);
+  });
+
+  it('clears a saved ISA target of the wrong kind so shown and saved values agree', () => {
+    act(() => {
+      const isa = acct('isa');
+      useSimStore.getState().upsertAccount({ ...isa, isaMaturityAction: 'toTaxable', isaMaturityTargetId: 'pension-savings' });
+    });
+    render(<AccountsTab />);
+    const isa = card('ISA(중개형)');
+    expect((within(isa).getByLabelText('만기 이전 대상 계좌') as HTMLSelectElement).value).toBe('');
+    fireEvent.click(within(isa).getByRole('button', { name: '저장' }));
+    expect(acct('isa').isaMaturityTargetId).toBeUndefined();
+  });
+
+  it('default holdings fall back to distinct eligible ETFs when default ids are missing', () => {
+    const full = buildEtfMap(ETF_PRESETS, useSimStore.getState().scenario);
+    const etfs = new Map([...full].filter(([id]) => id !== 'tiger-us-sp500' && id !== 'kodex-cd-rate-active'));
+    const acc = makeAccount('dc_irp', [], etfs);
+    const ids = acc.holdings.map((h) => h.etfId);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.length).toBe(2);
+    expect(acc.holdings.reduce((s, h) => s + h.weight, 0)).toBeCloseTo(1, 9);
+    const one = makeAccount('dc_irp', [], new Map([...full].slice(0, 1).filter(([, e]) => e.listing === 'KR')));
+    expect(new Set(one.holdings.map((h) => h.etfId)).size).toBe(one.holdings.length);
   });
 });
