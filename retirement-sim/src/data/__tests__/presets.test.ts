@@ -71,6 +71,7 @@ describe('default scenario', () => {
     const r = simulate(defaultScenario, ETF_PRESETS);
     expect(performance.now() - t).toBeLessThan(1500);
     expect(r.errors).toEqual([]);
+    expect(r.warnings.filter((w) => w.code === 'ISA_LIMIT' || w.code === 'PENSION_LIMIT')).toEqual([]);
     t = performance.now();
     solveMaxWithdrawal(defaultScenario, ETF_PRESETS);
     expect(performance.now() - t).toBeLessThan(5000);

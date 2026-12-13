@@ -29,6 +29,7 @@ export function toAllTaxable(s: Scenario): Scenario {
 export function compareScenarios(s: Scenario, presets: Etf[]): {
   base: SimulationResult; allTaxable: SimulationResult; noReinvest: SimulationResult;
   taxAlphaAtRetirement: number; taxAlphaLifetime: number;
+  taxAlphaAtRetirementReal: number; taxAlphaLifetimeReal: number;
 } {
   const base = simulate(s, presets);
   const allTaxable = simulate(toAllTaxable(s), presets);
@@ -38,5 +39,18 @@ export function compareScenarios(s: Scenario, presets: Etf[]): {
     - (A.atRetirement.cumulativeTax + A.atRetirement.liquidationTax) + A.atRetirement.cumulativeRefund;
   const taxAlphaLifetime = (B.lifetime.totalTax + B.lifetime.endLiquidationTax)
     - (A.lifetime.totalTax + A.lifetime.endLiquidationTax) + A.lifetime.totalRefund;
-  return { base, allTaxable, noReinvest, taxAlphaAtRetirement, taxAlphaLifetime };
+  const p = s.profile;
+  const retPriceIndex = (1 + p.inflation) ** (Math.round((p.retirementAge - p.currentAge) * 12) / 12);
+  const taxAlphaAtRetirementReal = taxAlphaAtRetirement / retPriceIndex;
+  let taxAlphaLifetimeReal = 0;
+  A.years.forEach((ya, i) => {
+    const yb = B.years[i];
+    if (yb) taxAlphaLifetimeReal += (yb.taxesPaid - ya.taxesPaid + ya.taxCreditRefund) / ya.priceIndex;
+  });
+  const endIndex = A.years.length > 0 ? A.years[A.years.length - 1].priceIndex : 1;
+  taxAlphaLifetimeReal += (B.lifetime.endLiquidationTax - A.lifetime.endLiquidationTax) / endIndex;
+  return {
+    base, allTaxable, noReinvest, taxAlphaAtRetirement, taxAlphaLifetime,
+    taxAlphaAtRetirementReal, taxAlphaLifetimeReal,
+  };
 }

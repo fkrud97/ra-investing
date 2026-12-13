@@ -320,7 +320,7 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
       years.push({
         year: calendarYear, age: yStartAge, contributions: yContrib, employerContributions: yEmployer,
         distributionsGross: yDistGross, taxesPaid: yTax, taxCreditRefund: yRefund, withdrawalsNet: yWithdrawNet,
-        endValue: value, afterTaxValue: afterTax, afterTaxValueReal: afterTax / priceIndexAt(m + 1), byAccount,
+        endValue: value, priceIndex: priceIndexAt(m + 1), afterTaxValue: afterTax, afterTaxValueReal: afterTax / priceIndexAt(m + 1), byAccount,
       });
       yContrib = 0; yEmployer = 0; yDistGross = 0; yTax = 0; yRefund = 0; yWithdrawNet = 0; yFinIncome = 0;
     }

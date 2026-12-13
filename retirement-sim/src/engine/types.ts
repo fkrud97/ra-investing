@@ -32,7 +32,7 @@ export interface WithdrawalSource { accountId:string; tier:WithdrawalTier; gross
 export interface WithdrawalRow { year:number; age:number; needNet:number; sources:WithdrawalSource[]; shortfall:number }
 export interface YearSummary { year:number; age:number; contributions:number; employerContributions:number;
   distributionsGross:number; taxesPaid:number; taxCreditRefund:number; withdrawalsNet:number;
-  endValue:number; afterTaxValue:number; afterTaxValueReal:number; byAccount:Record<string,number> }
+  endValue:number; priceIndex:number; afterTaxValue:number; afterTaxValueReal:number; byAccount:Record<string,number> }
 export interface SimulationResult { years:YearSummary[]; withdrawals:WithdrawalRow[];
   atRetirement:{ value:number; afterTax:number; afterTaxReal:number; cumulativeTax:number; liquidationTax:number; cumulativeRefund:number };
   lifetime:{ totalTax:number; totalRefund:number; endAfterTax:number; endLiquidationTax:number };

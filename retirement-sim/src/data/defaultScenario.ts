@@ -18,7 +18,7 @@ export const defaultScenario: Scenario = {
       holdings: [{ etfId: 'voo', weight: 0.7 }, { etfId: 'schd', weight: 0.3 }],
     },
     {
-      id: 'isa', kind: 'isa', label: 'ISA(중개형)', isaType: 'general', initialBalance: 0, monthlyContribution: 1_500_000,
+      id: 'isa', kind: 'isa', label: 'ISA(중개형)', isaType: 'general', initialBalance: 0, monthlyContribution: 1_000_000,
       holdings: [{ etfId: 'tiger-us-nasdaq100', weight: 0.6 }, { etfId: 'sol-us-dividend-dowjones', weight: 0.4 }],
       isaCycleYears: 3, isaMaturityAction: 'toPension', isaMaturityTargetId: 'pension-savings',
     },

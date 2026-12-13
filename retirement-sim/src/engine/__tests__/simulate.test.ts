@@ -95,6 +95,18 @@ describe('simulate', () => {
     expect(c.taxAlphaAtRetirement).toBeGreaterThan(0);
   });
 
+  it('4b) tax alpha real == nominal at 0 inflation, < nominal with inflation', () => {
+    const c0 = compareScenarios(pensionYear(), PRESETS);
+    expect(c0.taxAlphaAtRetirementReal).toBeCloseTo(c0.taxAlphaAtRetirement, 6);
+    expect(c0.taxAlphaLifetimeReal).toBeCloseTo(c0.taxAlphaLifetime, 6);
+    const s = pensionYear();
+    const c = compareScenarios({ ...s, profile: { ...s.profile, inflation: 0.03 } }, PRESETS);
+    expect(c.taxAlphaLifetime).toBeGreaterThan(0);
+    expect(c.taxAlphaLifetimeReal).toBeGreaterThan(0);
+    expect(c.taxAlphaLifetimeReal).toBeLessThan(c.taxAlphaLifetime);
+    expect(c.taxAlphaAtRetirementReal).toBeLessThan(c.taxAlphaAtRetirement);
+  });
+
   it('5) validateScenario: AGE_ORDER and PENSION_AGE', () => {
     const etfs = buildEtfMap(PRESETS, taxable120(0));
     const reg = getRegulation('current-2026-12', []);
