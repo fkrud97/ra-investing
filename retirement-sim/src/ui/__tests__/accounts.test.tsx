@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AccountsTab } from '../tabs/AccountsTab';
+import { useSimStore } from '../../state/store';
+
+beforeEach(() => {
+  act(() => useSimStore.getState().resetToDefault());
+});
+
+const card = (name: string) => screen.getByRole('region', { name });
+const acct = (id: string) => useSimStore.getState().scenario.accounts.find((a) => a.id === id)!;
+
+describe('AccountsTab', () => {
+  it('rejects saving a DC portfolio over the risk cap and keeps the store unchanged', () => {
+    render(<AccountsTab />);
+    const dc = card('DC형 퇴직연금');
+    const before = useSimStore.getState().scenario;
+    fireEvent.change(within(dc).getByLabelText('TIGER 미국나스닥100 비중'), { target: { value: '80' } });
+    fireEvent.click(within(dc).getByRole('button', { name: '저장' }));
+    expect(within(dc).getAllByText(/위험자산 한도/).length).toBeGreaterThan(0);
+    expect(useSimStore.getState().scenario).toBe(before);
+  });
+
+  it('applies the safe alternative (70/30) and then allows saving', () => {
+    render(<AccountsTab />);
+    const dc = card('DC형 퇴직연금');
+    fireEvent.change(within(dc).getByLabelText('TIGER 미국나스닥100 비중'), { target: { value: '80' } });
+    fireEvent.change(within(dc).getByLabelText('TIGER 미국S&P500 비중'), { target: { value: '20' } });
+    fireEvent.change(within(dc).getByLabelText('ACE 미국S&P500미국채혼합50액티브 비중'), { target: { value: '0' } });
+    fireEvent.click(within(dc).getByRole('button', { name: '안전자산 대체안 적용' }));
+    const w = (name: string) => Number((within(dc).getByLabelText(`${name} 비중`) as HTMLInputElement).value);
+    expect(w('TIGER 미국나스닥100') + w('TIGER 미국S&P500')).toBeCloseTo(70, 5);
+    expect(w('KODEX CD금리액티브(합성)')).toBeCloseTo(30, 5);
+    fireEvent.click(within(dc).getByRole('button', { name: '저장' }));
+    const saved = acct('dc');
+    expect(saved.holdings.reduce((s, h) => s + h.weight, 0)).toBeCloseTo(1, 9);
+    expect(saved.holdings.some((h) => h.etfId === 'kodex-cd-rate-active')).toBe(true);
+  });
+
+  it('does not offer VOO (US-listed) in an ISA account ETF select', () => {
+    render(<AccountsTab />);
+    const isa = card('ISA(중개형)');
+    const select = within(isa).getAllByRole('combobox', { name: /종목/ })[0];
+    const names = within(select).getAllByRole('option').map((o) => o.textContent ?? '');
+    expect(names.some((n) => n.includes('VOO'))).toBe(false);
+    expect(names.some((n) => n.includes('069500'))).toBe(true);
+    const us = within(card('해외직투')).getAllByRole('combobox', { name: /종목/ })[0];
+    expect(within(us).getAllByRole('option').some((o) => (o.textContent ?? '').includes('VOO'))).toBe(true);
+  });
+
+  it('marks unverified presets with (미확인)', () => {
+    render(<AccountsTab />);
+    const select = within(card('ISA(중개형)')).getAllByRole('combobox', { name: /종목/ })[0];
+    const sol = within(select).getAllByRole('option').find((o) => (o.textContent ?? '').includes('446720'));
+    expect(sol?.textContent).toContain('(미확인)');
+  });
+
+  it('shows risk bars for DC with a cap marker, none for ISA', () => {
+    render(<AccountsTab />);
+    const dc = card('DC형 퇴직연금');
+    expect(within(dc).getByText('규제 위험자산 비중')).toBeInTheDocument();
+    expect(within(dc).getByText('실질 주식 노출')).toBeInTheDocument();
+    expect(within(dc).getByText(/한도 70%/)).toBeInTheDocument();
+    expect(within(card('ISA(중개형)')).queryByText('규제 위험자산 비중')).toBeNull();
+    const ps = card('연금저축펀드');
+    expect(within(ps).getByText('규제 위험자산 비중')).toBeInTheDocument();
+    expect(within(ps).queryByText(/한도 70%/)).toBeNull();
+  });
+
+  it('shows the MIX_RECLASSIFIED text under a stricter mix cap', () => {
+    act(() => {
+      useSimStore.getState().upsertCustomRegulation({
+        id: 'strict', label: 'strict', riskCap: 0.7, safeMixEquityCap: 0.3, tdfAsSafe: true,
+        overLimitPolicy: 'blockNewBuys', asOf: '2026-12-13', confirmed: false, note: 'x',
+      });
+      useSimStore.getState().setRegulationId('strict');
+    });
+    render(<AccountsTab />);
+    expect(within(card('DC형 퇴직연금')).getByText(/위험자산으로 분류됩니다/)).toBeInTheDocument();
+  });
+
+  it('adds a new account with a unique id and sensible defaults', () => {
+    render(<AccountsTab />);
+    fireEvent.change(screen.getByLabelText('계좌 종류'), { target: { value: 'dc_irp' } });
+    fireEvent.click(screen.getByRole('button', { name: '계좌 추가' }));
+    fireEvent.click(screen.getByRole('button', { name: '계좌 추가' }));
+    const added = useSimStore.getState().scenario.accounts.filter((a) => a.id.startsWith('acc-'));
+    expect(added.map((a) => a.id)).toEqual(['acc-1', 'acc-2']);
+    expect(added[0]).toMatchObject({ kind: 'dc_irp', subtype: 'DC' });
+    expect(added[0].employerContributionRate).toBeCloseTo(1 / 12, 9);
+  });
+
+  it('new ISA defaults to general, 3-year cycle, toPension into the first pension account', () => {
+    render(<AccountsTab />);
+    fireEvent.change(screen.getByLabelText('계좌 종류'), { target: { value: 'isa' } });
+    fireEvent.click(screen.getByRole('button', { name: '계좌 추가' }));
+    expect(acct('acc-1')).toMatchObject({
+      isaType: 'general', isaCycleYears: 3, isaMaturityAction: 'toPension', isaMaturityTargetId: 'pension-savings',
+    });
+  });
+
+  it('confirms before removing a referenced account and clears the references', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<AccountsTab />);
+    fireEvent.click(within(card('연금저축펀드')).getByRole('button', { name: '삭제' }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    const s = useSimStore.getState().scenario;
+    expect(s.accounts.some((a) => a.id === 'pension-savings')).toBe(false);
+    expect(s.options.refundTargetAccountId).toBeUndefined();
+    expect(s.accounts.find((a) => a.id === 'isa')!.isaMaturityTargetId).toBeUndefined();
+    confirm.mockRestore();
+  });
+
+  it('keeps the account when the removal is cancelled', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<AccountsTab />);
+    fireEvent.click(within(card('연금저축펀드')).getByRole('button', { name: '삭제' }));
+    expect(useSimStore.getState().scenario.accounts.some((a) => a.id === 'pension-savings')).toBe(true);
+    confirm.mockRestore();
+  });
+
+  it('saves edited numeric fields', () => {
+    render(<AccountsTab />);
+    const kr = card('일반(국내)');
+    fireEvent.change(within(kr).getByLabelText('월 적립액'), { target: { value: '450000' } });
+    fireEvent.click(within(kr).getByRole('button', { name: '저장' }));
+    expect(acct('taxable-kr').monthlyContribution).toBe(450000);
+  });
+});

@@ -20,6 +20,12 @@ const toDisplay = (v: number, kind: Props['kind']) =>
 export function NumberField({ label, value, onChange, kind = 'plain', suffix, step, min, max, hint }: Props) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
+  // 외부에서 값이 바뀌어 입력 중 문자열과 어긋나면 외부 값을 보여준다(예: 대체안 적용).
+  const parsed = draft === null || draft.trim() === '' ? null : Number(draft);
+  const shown =
+    draft !== null && (parsed === null || Math.abs((kind === 'percent' ? parsed / 100 : parsed) - value) < 1e-9)
+      ? draft
+      : toDisplay(value, kind);
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-xs text-[var(--text-secondary)]">
@@ -31,7 +37,7 @@ export function NumberField({ label, value, onChange, kind = 'plain', suffix, st
           type="number"
           inputMode="decimal"
           className="w-full min-w-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm tabular-nums focus:outline-2 focus:outline-[var(--accent)]"
-          value={draft ?? toDisplay(value, kind)}
+          value={shown}
           step={step ?? (kind === 'percent' ? 0.1 : 1)}
           min={min}
           max={max}
