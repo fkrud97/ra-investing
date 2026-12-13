@@ -289,3 +289,57 @@ describe('performance', () => {
     expect(t2 - t1).toBeLessThan(5000);
   });
 });
+
+describe('review fixes', () => {
+  it('I1) no tax credit in years without accumulation months (reinvested refunds go to bucket1)', () => {
+    const s = pensionYear();
+    const r = simulate({ ...s, profile: { ...s.profile, endAge: 40 } }, PRESETS);
+    expect(r.years[0].taxCreditRefund).toBeCloseTo(990_000, 6);
+    for (const y of r.years.slice(1)) expect(y.taxCreditRefund).toBe(0);
+    expect(r.lifetime.totalRefund).toBeCloseTo(990_000, 6);
+  });
+
+  it('I1b) ISA conversion in a retirement year with no accumulation months still earns credit', () => {
+    const s = scenario({
+      profile: { currentAge: 44, retirementAge: 45, endAge: 47 },
+      accounts: [
+        makeAccount('isa', [{ etfId: 'zero', weight: 1 }], {
+          id: 'isa', initialBalance: 10_000_000, monthlyContribution: 0, isaElapsedMonths: 0,
+          isaMaturityAction: 'toPension', isaMaturityTargetId: 'ps',
+        }),
+        makeAccount('pension_savings', [{ etfId: 'zero', weight: 1 }], { id: 'ps', initialBalance: 0, monthlyContribution: 0 }),
+      ],
+    });
+    const r = simulate(s, PRESETS);
+    // retirement at m=12 (January): ISA settled then, converted to pension -> 10M x 16.5%
+    expect(r.years[0].taxCreditRefund).toBe(0);
+    expect(r.years[1].taxCreditRefund).toBeCloseTo(1_650_000, 6);
+  });
+
+  it('M2) fractional ages that leave no retirement month -> AGE_ORDER', () => {
+    const s = scenario({ profile: { currentAge: 60, retirementAge: 69.97, endAge: 70 }, accounts: [] });
+    const v = validateScenario(s, buildEtfMap(PRESETS, s), getRegulation(s.regulationId, []));
+    expect(v.errors.map((e) => e.code)).toContain('AGE_ORDER');
+    expect(simulate(s, PRESETS).years).toEqual([]);
+  });
+
+  it('M3) solver handles retirements shorter than a year', () => {
+    const s = scenario({
+      profile: { currentAge: 60, retirementAge: 60, endAge: 60.5 },
+      accounts: [makeAccount('taxable_kr', [{ etfId: 'zero', weight: 1 }], {
+        id: 'tk', initialBalance: 6_000_000, monthlyContribution: 0,
+      })],
+    });
+    expect(solveMaxWithdrawal(s, PRESETS)).toBeCloseTo(1_000_000, -4);
+  });
+
+  it('M4) YearSummary real value deflated by end-of-month price index', () => {
+    const s = scenario({
+      profile: { currentAge: 40, retirementAge: 50, endAge: 51, inflation: 0.12 },
+      accounts: [makeAccount('taxable_kr', [{ etfId: 'zero', weight: 1 }], {
+        id: 'tk', initialBalance: 10_000_000, monthlyContribution: 0,
+      })],
+    });
+    expect(simulate(s, PRESETS).years[0].afterTaxValueReal).toBeCloseTo(10_000_000 / 1.12, 4);
+  });
+});

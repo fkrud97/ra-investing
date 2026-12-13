@@ -38,7 +38,10 @@ export function validateScenario(
   const errors: Warning[] = [];
   const warnings: Warning[] = [];
   const p = s.profile;
-  if (p.retirementAge < p.currentAge || p.endAge <= p.retirementAge) {
+  // Also checked on the rounded month grid: fractional ages could otherwise leave no retirement month.
+  const retMonths = Math.round((p.retirementAge - p.currentAge) * 12);
+  const totalMonths = Math.round((p.endAge - p.currentAge) * 12);
+  if (p.retirementAge < p.currentAge || p.endAge <= p.retirementAge || retMonths >= totalMonths) {
     errors.push({
       code: 'AGE_ORDER',
       message: '나이 순서가 올바르지 않습니다: 현재 나이 ≤ 은퇴 나이 < 종료 나이여야 합니다.',
@@ -144,6 +147,8 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
 
   // Per-year accumulators
   let yStartAge = p.currentAge;
+  /** True once the current calendar year contained at least one accumulation (pre-retirement) month. */
+  let yHadAccumulation = false;
   let yContrib = 0, yEmployer = 0, yDistGross = 0, yTax = 0, yRefund = 0, yWithdrawNet = 0, yFinIncome = 0;
 
   /** Settle an ISA and move its proceeds to the configured target (or keep them as ISA cash). */
@@ -180,7 +185,9 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
     if (calendarMonth === 1 && m > 0) {
       yearsElapsed++;
       yStartAge = age;
+      yHadAccumulation = false;
     }
+    if (!retired) yHadAccumulation = true;
     const salary = p.annualSalary * (1 + p.salaryGrowth) ** yearsElapsed;
     const ctx: MonthCtx = { monthIndex: m, calendarYear, calendarMonth, age, etfs, reg, options };
 
@@ -231,7 +238,8 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
     }
 
     if (retired && (m === retM || calendarMonth === 1)) {
-      const months = 13 - calendarMonth;
+      // Months left in this calendar year, capped by the months left in the simulation (final partial year).
+      const months = Math.min(13 - calendarMonth, totalMonths - m);
       const needNet = Math.max(0,
         (options.targetMonthlyWithdrawalReal - p.otherMonthlyIncomeReal) * months * priceIndexAt(m));
       const planAge = calendarYear >= pensionStartCalendarYear ? Math.max(age, p.pensionStartAge) : age;
@@ -280,7 +288,17 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
         yTax += r.tax;
         cumulativeTax += r.tax;
       }
-      const credit = yearEndTaxCredit(states, accounts, salary);
+      // Pension tax credits need earned income: only years with an accumulation month get the regular credit.
+      // In later years personal contributions (e.g. reinvested refunds) are uncredited (-> bucket1); an ISA
+      // conversion (retirement-month settlement) still earns its credit. The call also resets yearly counters.
+      let credit;
+      if (yHadAccumulation) {
+        credit = yearEndTaxCredit(states, accounts, salary);
+      } else {
+        const personal = states.map((st) => (isPensionKind(st.kind) ? st.personalContribThisYear : 0));
+        credit = yearEndTaxCredit(states.map((st) => ({ ...st, personalContribThisYear: 0 })), accounts, salary);
+        credit = { ...credit, states: credit.states.map((st, i) => ({ ...st, bucket1: st.bucket1 + personal[i] })) };
+      }
       states = credit.states;
       yRefund += credit.refund;
       cumulativeRefund += credit.refund;
@@ -293,6 +311,8 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
       }
     }
 
+    // Summaries describe the state at the END of month m (after its growth), so they are deflated by the price
+    // index at m+1. atRetirement is the state at the START of retM (= end of retM-1) and uses priceIndexAt(retM).
     if (isDecember || m === totalMonths - 1) {
       const { value, afterTax } = liquidationTotal(age);
       const byAccount: Record<string, number> = {};
@@ -300,7 +320,7 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
       years.push({
         year: calendarYear, age: yStartAge, contributions: yContrib, employerContributions: yEmployer,
         distributionsGross: yDistGross, taxesPaid: yTax, taxCreditRefund: yRefund, withdrawalsNet: yWithdrawNet,
-        endValue: value, afterTaxValue: afterTax, afterTaxValueReal: afterTax / priceIndexAt(m), byAccount,
+        endValue: value, afterTaxValue: afterTax, afterTaxValueReal: afterTax / priceIndexAt(m + 1), byAccount,
       });
       yContrib = 0; yEmployer = 0; yDistGross = 0; yTax = 0; yRefund = 0; yWithdrawNet = 0; yFinIncome = 0;
     }
@@ -322,13 +342,16 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
 
 /**
  * Largest real monthly withdrawal (multiple of 10,000 won) with no depletion before endAge.
- * Bisection over [0, atRetirement.afterTaxReal/12 + otherMonthlyIncomeReal]. Returns 0 on invalid scenarios.
+ * Bisection over [0, atRetirement.afterTaxReal / min(12, retired months) + otherMonthlyIncomeReal]. Returns 0 on invalid scenarios.
  */
 export function solveMaxWithdrawal(s: Scenario, presets: Etf[]): number {
   const withTarget = (t: number): Scenario => ({ ...s, options: { ...s.options, targetMonthlyWithdrawalReal: t } });
   const probe = simulate(withTarget(0), presets);
   if (probe.errors.length > 0) return 0;
-  const upper = probe.atRetirement.afterTaxReal / 12 + Math.max(0, s.profile.otherMonthlyIncomeReal);
+  const p = s.profile;
+  const monthsRetired = Math.round((p.endAge - p.currentAge) * 12) - Math.round((p.retirementAge - p.currentAge) * 12);
+  const upper = probe.atRetirement.afterTaxReal / Math.max(1, Math.min(12, monthsRetired))
+    + Math.max(0, p.otherMonthlyIncomeReal);
   const ok = (k: number): boolean => simulate(withTarget(k * SOLVER_STEP), presets).depletionAge === null;
   let lo = 0;
   let hi = Math.ceil(upper / SOLVER_STEP);
