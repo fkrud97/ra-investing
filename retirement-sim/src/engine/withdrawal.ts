@@ -11,7 +11,9 @@ export interface WithdrawalYear {
   year: number; age: number; pensionStartAge: number; calendarYear: number;
   /** Calendar year in which pensionStartAge is reached (수령연차 1년차). */
   pensionStartCalendarYear: number;
-  options: Options; etfs: Map<string, Etf>;
+  options: Options;
+  /** Unused; reserved for future per-ETF withdrawal rules. */
+  etfs: Map<string, Etf>;
 }
 
 const EPS = 1e-6;
@@ -56,7 +58,8 @@ function takeFrom(s: AccountState, amount: number): { s: AccountState; gain: num
   return { s: { ...s, cash: s.cash - fromCash, holdings }, gain, deferred };
 }
 
-interface PensionWork { b1: number; b2: number; limit: number; used: number; yearIndex: number }
+/** b1/b2 are the scaled (pensionBuckets) view; `scale` = scaled/raw (<1 only after losses), constant within the year. */
+interface PensionWork { b1: number; b2: number; scale: number; limit: number; used: number; yearIndex: number }
 
 /**
  * Plan one year's withdrawal (start of year) to deliver `needNet` after tax.
@@ -80,8 +83,10 @@ export function planYearWithdrawal(
     const s = cur[i];
     if (!isPensionKind(s.kind)) continue;
     const { b1, b2 } = pensionBuckets(s);
+    const raw = Math.max(0, s.bucket1) + Math.max(0, s.bucket2);
+    const scale = raw > 0 && b1 + b2 < raw ? (b1 + b2) / raw : 1;
     const yearIndex = y.calendarYear - y.pensionStartCalendarYear + 1 + s.pensionYearOffset;
-    pw.set(i, { b1, b2, limit: pensionPayoutLimit(accountValue(s), yearIndex), used: 0, yearIndex });
+    pw.set(i, { b1, b2, scale, limit: pensionPayoutLimit(accountValue(s), yearIndex), used: 0, yearIndex });
   }
   const b3Of = (i: number): number => {
     const w = pw.get(i)!;
@@ -111,7 +116,12 @@ export function planYearWithdrawal(
     if (k === 1) w.b1 = Math.max(0, w.b1 - g);
     if (k === 2) w.b2 = Math.max(0, w.b2 - g);
     if (inLimit) w.used += g;
-    cur[i] = { ...takeFrom(cur[i], g).s, bucket1: w.b1, bucket2: w.b2 };
+    // Persist raw buckets (scaling is never stored): raw shrinks by g/scale, so pensionBuckets keeps
+    // reporting the same scaled view minus g. Untouched buckets keep their raw value.
+    const next = takeFrom(cur[i], g).s;
+    if (k === 1) next.bucket1 = w.scale > 0 ? w.b1 / w.scale : 0;
+    if (k === 2) next.bucket2 = w.scale > 0 ? w.b2 / w.scale : 0;
+    cur[i] = next;
   };
 
   /** Flat-rate pension step (closed form gross-up). */
@@ -211,7 +221,10 @@ export function planYearWithdrawal(
     const pool = avails.reduce((t, x) => t + x.a, 0);
     const base = bucket3Tax(totalB3, y.age, y.options.lifeAnnuity);
     const extraTax = (G: number): number => bucket3Tax(totalB3 + G, y.age, y.options.lifeAnnuity) - base;
-    const G = solveGross(pool, (x) => x - extraTax(x), remaining);
+    // Amounts within the payout limit are 연금수령 by law: the whole in-limit pool is used before tier 8
+    // even if that lowers net (the retroactive 16.5% can exceed the extra gross); tier 8 then covers the rest.
+    const netOf = (x: number): number => x - extraTax(x);
+    const G = pool <= EPS ? 0 : netOf(pool) <= remaining ? pool : solveGross(pool, netOf, remaining);
     if (G <= EPS) return;
     const tax = extraTax(G);
     let left = G;

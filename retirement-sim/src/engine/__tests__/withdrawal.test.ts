@@ -116,6 +116,37 @@ describe('planYearWithdrawal', () => {
     expect(over.row.sources[0].tax).toBeCloseTo(825_000, 0);
   });
 
+  it('8b) in-limit b3 beyond 15M is taken as 연금수령 (tier 7) before overLimit, even when its own net is negative', () => {
+    // 130M, yearIndex 1 -> limit 15.6M; tier 3 stops at 15M, remaining 0.6M in-limit must be tier 7
+    const accts = [psAcc({ initialBalance: 130_000_000 })];
+    const r = planYearWithdrawal(init(accts), accts, 20_000_000, Y(65));
+    expect(r.row.sources.map((s) => s.tier)).toEqual(['bucket3', 'bucket3Excess', 'overLimit']);
+    const inLimit = r.row.sources.filter((s) => s.tier !== 'overLimit');
+    const inLimitGross = inLimit.reduce((t, s) => t + s.gross, 0);
+    const inLimitTax = inLimit.reduce((t, s) => t + s.tax, 0);
+    expect(inLimitGross).toBeCloseTo(15_600_000, 0);
+    expect(inLimitTax).toBeCloseTo(15_600_000 * 0.165, 0);
+    const total = sumGross(r);
+    expect(total).toBeCloseTo(20_000_000 / 0.835, 0);
+    expect(total - r.tax).toBeCloseTo(20_000_000, 0);
+    expect(r.tax).toBeCloseTo((20_000_000 / 0.835) * 0.165, 0);
+    expect(r.row.shortfall).toBe(0);
+  });
+
+  it('loss scaling is not persisted: raw buckets shrink by withdrawn/scale so the scaled view stays consistent', () => {
+    const accts = [psAcc({ initialBalance: 5_000_000 })];
+    const s0 = init(accts);
+    s0[0] = { ...s0[0], bucket1: 4_000_000, bucket2: 4_000_000 };
+    const r = planYearWithdrawal(s0, accts, 1_000_000, Y(60, { calendarYear: 2055 }));
+    // scale 5/8: 1M scaled b1 = 1.6M raw
+    expect(r.states[0].bucket1).toBeCloseTo(2_400_000, 0);
+    expect(r.states[0].bucket2).toBeCloseTo(4_000_000, 0);
+    const b = pensionBuckets(r.states[0]);
+    expect(b.b1).toBeCloseTo(1_500_000, 0);
+    expect(b.b2).toBeCloseTo(2_500_000, 0);
+    expect(b.b3).toBeCloseTo(0, 0);
+  });
+
   it('9) loss-shrunk buckets never go negative', () => {
     const accts = [psAcc({ initialBalance: 5_000_000 }), krAcc({ initialBalance: 0 })];
     const s0 = init(accts);
