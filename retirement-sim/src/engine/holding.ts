@@ -60,7 +60,7 @@ export function sell(h: HoldingState, amount: number): { h: HoldingState; basisS
   };
 }
 
-/** Split `amount` by target weights over the targets passed in `known`. Weights summing >1 are normalised;
+/** Split `amount` by target weights. Weights summing >1 are normalised;
  *  any shortfall (weights <1) is returned as `rest`. */
 export function splitByWeights(
   targets: { etfId: string; weight: number }[], amount: number,

@@ -1,6 +1,7 @@
 import type { Account, AccountKind, Etf, HoldingTarget, PensionClass, RegulationConfig, Warning } from './types';
 
 const EPS = 1e-9;
+export const DEFAULT_SAFE_ETF_ID = 'kodex-cd-rate-active';
 
 export function canHold(etf: Etf, kind: AccountKind): { ok: boolean; reason?: string } {
   let reason: string | undefined;
@@ -46,7 +47,7 @@ export function allocationMetrics(
 
 export function suggestSafeAlternative(
   holdings: HoldingTarget[], etfs: Map<string, Etf>, reg: RegulationConfig,
-  defaultSafeId = 'kodex-cd-rate-active',
+  defaultSafeId = DEFAULT_SAFE_ETF_ID,
 ): HoldingTarget[] {
   const { riskyWeight, safeWeight } = allocationMetrics(holdings, etfs, reg);
   if (riskyWeight <= reg.riskCap + EPS) return holdings.map((h) => ({ ...h }));

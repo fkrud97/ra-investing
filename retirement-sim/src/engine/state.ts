@@ -7,9 +7,9 @@ export interface AccountState {
   realizedUsGainThisYear: number; personalContribThisYear: number;
 }
 
-/** `etfs` is optional: when given, holdings whose ETF is unknown (and any unallocated weight) stay in cash. */
-export function initAccountState(a: Account, etfs?: Map<string, Etf>): AccountState {
-  const known = etfs ? a.holdings.filter((t) => etfs.has(t.etfId)) : a.holdings;
+/** Holdings whose ETF is unknown in `etfs` (and any unallocated weight) stay in cash. */
+export function initAccountState(a: Account, etfs: Map<string, Etf>): AccountState {
+  const known = a.holdings.filter((t) => etfs.has(t.etfId));
   const basisTotal = a.initialCostBasis ?? a.initialBalance;
   const { parts } = splitByWeights(known, 1);
   const holdings: HoldingState[] = parts.map((p) => ({
@@ -22,7 +22,7 @@ export function initAccountState(a: Account, etfs?: Map<string, Etf>): AccountSt
     id: a.id, kind: a.kind, cash: a.initialBalance - invested, holdings,
     bucket1: isPension && !isDC ? a.initialBucket1 ?? 0 : 0,
     bucket2: isDC ? a.initialBalance : isPension ? a.initialBucket2 ?? 0 : 0,
-    isaStartMonth: -(a.isaElapsedMonths ?? 0),
+    isaStartMonth: a.isaElapsedMonths ? -a.isaElapsedMonths : 0,
     isaTaxableIncome: a.initialIsaTaxableIncome ?? 0,
     pensionYearOffset: a.pensionYearOffset ?? 0,
     realizedUsGainThisYear: 0, personalContribThisYear: 0,

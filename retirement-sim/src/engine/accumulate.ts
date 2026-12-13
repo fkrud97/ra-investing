@@ -1,4 +1,4 @@
-import { effectiveClass } from './accountRules';
+import { DEFAULT_SAFE_ETF_ID, effectiveClass } from './accountRules';
 import { buy, distributionGross, growHolding, sell, splitByWeights, type HoldingState } from './holding';
 import type { AccountState } from './state';
 import { distributionTax } from './tax';
@@ -9,7 +9,6 @@ export interface MonthCtx {
   etfs: Map<string, Etf>; reg: RegulationConfig; options: Options;
 }
 
-const DEFAULT_SAFE_ID = 'kodex-cd-rate-active';
 const EPS = 1e-9;
 
 function upsertBuy(holdings: HoldingState[], etfId: string, amount: number): HoldingState[] {
@@ -23,9 +22,9 @@ function isRisky(etfId: string, ctx: MonthCtx): boolean {
   return !etf || effectiveClass(etf, ctx.reg) !== 'safe';
 }
 
-/** Value-weighted risky share of invested holdings (cash excluded). 'excluded' and unknown count as risky. */
+/** Risky share of total account value (holdings + cash). Cash counts as non-risky; 'excluded' and unknown ETFs count as risky. */
 function riskyShare(s: AccountState, ctx: MonthCtx): { share: number; riskyValue: number; total: number } {
-  const total = s.holdings.reduce((t, h) => t + h.value, 0);
+  const total = s.cash + s.holdings.reduce((t, h) => t + h.value, 0);
   const riskyValue = s.holdings.filter((h) => isRisky(h.etfId, ctx)).reduce((t, h) => t + h.value, 0);
   return { share: total > 0 ? riskyValue / total : 0, riskyValue, total };
 }
@@ -33,7 +32,7 @@ function riskyShare(s: AccountState, ctx: MonthCtx): { share: number; riskyValue
 function safeTargets(targets: HoldingTarget[], ctx: MonthCtx): HoldingTarget[] {
   const safe = targets.filter((t) => t.weight > 0 && ctx.etfs.has(t.etfId) && !isRisky(t.etfId, ctx));
   if (safe.length > 0) return safe;
-  return ctx.etfs.has(DEFAULT_SAFE_ID) ? [{ etfId: DEFAULT_SAFE_ID, weight: 1 }] : [];
+  return ctx.etfs.has(DEFAULT_SAFE_ETF_ID) ? [{ etfId: DEFAULT_SAFE_ETF_ID, weight: 1 }] : [];
 }
 
 function distribute(s: AccountState, targets: HoldingTarget[], amount: number, ctx: MonthCtx, normalise: boolean): AccountState {
@@ -90,6 +89,7 @@ export function growAndDistribute(
   };
 }
 
+/** Pure rebalance step. The caller is responsible for checking overLimitPolicy and account kind (dc_irp). */
 export function forceRebalance(s: AccountState, targets: HoldingTarget[], ctx: MonthCtx): AccountState {
   const { riskyValue, total } = riskyShare(s, ctx);
   const excess = riskyValue - ctx.reg.riskCap * total;

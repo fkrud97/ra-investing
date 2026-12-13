@@ -120,6 +120,14 @@ describe('forceRebalance', () => {
     expect(val(out, 'r')).toBeCloseTo(700_000, 6);
     expect(val(out, 's')).toBeCloseTo(300_000, 6);
   });
+  it('only risky targets: excess goes to cash and a second call is a no-op', () => {
+    const s = S('dc_irp', [H('r', 800_000), H('s', 200_000)]);
+    const ctx = makeCtx([risky, safe]);
+    const once = forceRebalance(s, [{ etfId: 'r', weight: 1 }], ctx);
+    expect(val(once, 'r')).toBeCloseTo(700_000, 6);
+    expect(once.cash).toBeCloseTo(100_000, 6);
+    expect(forceRebalance(once, [{ etfId: 'r', weight: 1 }], ctx)).toEqual(once);
+  });
   it('noop within cap', () => {
     const s = S('dc_irp', [H('r', 600_000), H('s', 400_000)]);
     expect(forceRebalance(s, [], makeCtx([risky, safe]))).toEqual(s);

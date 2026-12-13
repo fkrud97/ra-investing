@@ -10,7 +10,7 @@ describe('initAccountState', () => {
     const s = initAccountState(a, m);
     expect(s.holdings.map((h) => [h.etfId, h.value, h.costBasis])).toEqual([['nasdaq', 600_000, 480_000], [cd.id, 400_000, 320_000]]);
     expect(accountValue(s)).toBe(1_000_000);
-    expect(s.isaStartMonth).toBe(-0);
+    expect(s.isaStartMonth).toBe(0);
     expect(s.pensionYearOffset).toBe(0);
   });
   it('unknown etf share and unallocated weight go to cash', () => {
