@@ -114,6 +114,18 @@ describe('US gains', () => {
     expect(r.s.cash).toBe(0);
     expect(accountValue(r.s)).toBeCloseTo(before - 220_000, 6);
   });
+  it('subtracts tax prepaid during withdrawals and resets both counters', () => {
+    const s0 = {
+      ...initAccountState(usAcc, ctx.etfs), realizedUsGainThisYear: 3_500_000, usTaxPrepaidThisYear: 100_000, cash: 500_000,
+    };
+    const r = usYearEndTax(s0);
+    expect(r.tax).toBeCloseTo(120_000, 6);
+    expect(r.s.cash).toBeCloseTo(380_000, 6);
+    expect(r.s.realizedUsGainThisYear).toBe(0);
+    expect(r.s.usTaxPrepaidThisYear).toBe(0);
+    const over = usYearEndTax({ ...s0, usTaxPrepaidThisYear: 300_000 });
+    expect(over.tax).toBe(0);
+  });
 });
 
 describe('contributionLimits', () => {

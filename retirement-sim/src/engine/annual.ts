@@ -93,11 +93,12 @@ export function harvestUsGains(s: AccountState): AccountState {
 }
 
 /**
- * Year-end US capital gains tax. Paid from cash first, then by selling holdings proportionally.
+ * Year-end US capital gains tax on the year's realized gain, less what withdrawals already prepaid.
+ * Paid from cash first, then by selling holdings proportionally. Resets both counters.
  * Simplification: these sales do not realize further gain (not added to the counter, no extra tax).
  */
 export function usYearEndTax(s: AccountState): { s: AccountState; tax: number } {
-  const tax = usCapitalGainsTax(s.realizedUsGainThisYear);
+  const tax = Math.max(0, usCapitalGainsTax(s.realizedUsGainThisYear) - s.usTaxPrepaidThisYear);
   const fromCash = Math.min(s.cash, tax);
   let remaining = tax - fromCash;
   const totalValue = s.holdings.reduce((t, h) => t + h.value, 0);
@@ -107,7 +108,7 @@ export function usYearEndTax(s: AccountState): { s: AccountState; tax: number } 
     holdings = s.holdings.map((h) => sell(h, (need * h.value) / totalValue).h);
     remaining -= need;
   }
-  return { s: { ...s, cash: s.cash - fromCash, holdings, realizedUsGainThisYear: 0 }, tax };
+  return { s: { ...s, cash: s.cash - fromCash, holdings, realizedUsGainThisYear: 0, usTaxPrepaidThisYear: 0 }, tax };
 }
 
 /**
