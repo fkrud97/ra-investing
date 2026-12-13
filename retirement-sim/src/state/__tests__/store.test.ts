@@ -50,7 +50,10 @@ describe('store', () => {
     expect(s.accounts.find((a) => a.id === 'isa')!.isaMaturityTargetId).toBe('ps2');
     useSimStore.getState().removeAccount('ps2');
     const s2 = useSimStore.getState().scenario;
-    expect(s2.accounts.find((a) => a.id === 'isa')!.isaMaturityTargetId).toBeUndefined();
+    // no pension_savings left -> falls back to the remaining DC/IRP pension account
+    expect(s2.accounts.find((a) => a.id === 'isa')!.isaMaturityTargetId).toBe('dc');
+    useSimStore.getState().removeAccount('dc');
+    expect(useSimStore.getState().scenario.accounts.find((a) => a.id === 'isa')!.isaMaturityTargetId).toBeUndefined();
     expect(compareErrors(s2)).toEqual([]);
   });
   it('removeAccount keeps references to other accounts', () => {

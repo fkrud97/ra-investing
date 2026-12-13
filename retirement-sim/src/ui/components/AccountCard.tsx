@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import {
+  INPUT_BOUNDS,
   allocationMetrics, suggestSafeAlternative, validateAllocation,
   type Account, type Etf, type RegulationConfig, type Scenario,
 } from '../../engine';
@@ -131,7 +132,8 @@ export function AccountCard({ account, scenario, etfs, regulation, onSave, onRem
               )}
             </Field>
             <NumberField
-              label="의무가입 사이클" suffix="년" min={1} step={1}
+              label="의무가입 사이클" suffix="년" step={1}
+              min={INPUT_BOUNDS.isaCycleYears.min} max={INPUT_BOUNDS.isaCycleYears.max}
               value={draft.isaCycleYears ?? 3} onChange={(v) => set({ isaCycleYears: v })}
             />
             <Field label="만기 처리">
@@ -171,7 +173,7 @@ export function AccountCard({ account, scenario, etfs, regulation, onSave, onRem
               )}
             </Field>
             <NumberField
-              label="기존 ISA 경과 개월" suffix="개월" min={0} step={1}
+              label="기존 ISA 경과 개월" suffix="개월" min={0} max={INPUT_BOUNDS.isaElapsedMonths.max} step={1}
               value={draft.isaElapsedMonths ?? 0} onChange={(v) => set({ isaElapsedMonths: v })}
             />
             {won('기존 ISA 누적 과세소득', draft.initialIsaTaxableIncome, (v) => set({ initialIsaTaxableIncome: v }))}
@@ -209,7 +211,7 @@ export function AccountCard({ account, scenario, etfs, regulation, onSave, onRem
             {won('이연퇴직소득 버킷 1 초기값', draft.initialBucket1, (v) => set({ initialBucket1: v }))}
             {won('버킷 2 초기값', draft.initialBucket2, (v) => set({ initialBucket2: v }))}
             <NumberField
-              label="연금 연차 오프셋" suffix="년" min={0} step={1}
+              label="연금 연차 오프셋" suffix="년" min={0} max={INPUT_BOUNDS.pensionYearOffset.max} step={1}
               value={draft.pensionYearOffset ?? 0} onChange={(v) => set({ pensionYearOffset: v })}
             />
           </>

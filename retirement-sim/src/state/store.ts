@@ -5,7 +5,7 @@ import { defaultScenario } from '../data/defaultScenario';
 import { ETF_PRESETS } from '../data/presets';
 import {
   buildEtfMap, compareScenarios, solveMaxWithdrawal, validateScenario,
-  type Account, type Etf, type Options, type Profile, type RegulationConfig, type Scenario,
+  type Account, type AccountKind, type Etf, type Options, type Profile, type RegulationConfig, type Scenario,
 } from '../engine';
 import { loadScenario, saveScenario } from './persistence';
 
@@ -40,14 +40,15 @@ const upsertById = <T extends { id: string }>(list: T[], item: T): T[] =>
 /**
  * Remove an account and every reference to it so validation never reports UNKNOWN_REF afterwards.
  * Refund target -> undefined (the engine then uses the first pension account). ISA maturity target -> the first
- * remaining account of the kind the maturity action expects (pension_savings / taxable_kr), else undefined.
+ * remaining account of the kind the maturity action expects (pension_savings, then dc_irp / taxable_kr), else undefined.
  */
 function removeAccountRefs(s: Scenario, id: string): Scenario {
   const rest = s.accounts.filter((a) => a.id !== id);
   const accounts = rest.map((a) => {
     if (a.isaMaturityTargetId !== id) return a;
-    const kind = (a.isaMaturityAction ?? 'toTaxable') === 'toPension' ? 'pension_savings' : 'taxable_kr';
-    const next = rest.find((x) => x.kind === kind && x.id !== a.id);
+    const kinds: AccountKind[] =
+      (a.isaMaturityAction ?? 'toTaxable') === 'toPension' ? ['pension_savings', 'dc_irp'] : ['taxable_kr'];
+    const next = kinds.map((k) => rest.find((x) => x.kind === k && x.id !== a.id)).find(Boolean);
     return { ...a, isaMaturityTargetId: next?.id };
   });
   const options = s.options.refundTargetAccountId === id ? { ...s.options, refundTargetAccountId: undefined } : s.options;

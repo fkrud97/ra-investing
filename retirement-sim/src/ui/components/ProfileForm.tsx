@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Account, Options, Profile } from '../../engine';
+import { INPUT_BOUNDS, type Account, type Options, type Profile } from '../../engine';
 import { formatKrw } from '../../lib/format';
 import { NumberField } from './NumberField';
 
@@ -51,10 +51,10 @@ export function ProfileForm({ profile: p, options: o, accounts, setProfile, setO
     >
       <Group title="나이">
         <div className="grid grid-cols-2 gap-3">
-          <NumberField label="현재 나이" suffix="세" value={p.currentAge} onChange={(v) => setProfile({ currentAge: v })} />
-          <NumberField label="은퇴 나이" suffix="세" value={p.retirementAge} onChange={(v) => setProfile({ retirementAge: v })} />
-          <NumberField label="연금 개시 나이" suffix="세" value={p.pensionStartAge} onChange={(v) => setProfile({ pensionStartAge: v })} />
-          <NumberField label="종료 나이" suffix="세" value={p.endAge} onChange={(v) => setProfile({ endAge: v })} />
+          <NumberField label="현재 나이" suffix="세" min={INPUT_BOUNDS.age.min} max={INPUT_BOUNDS.age.max} value={p.currentAge} onChange={(v) => setProfile({ currentAge: v })} />
+          <NumberField label="은퇴 나이" suffix="세" min={INPUT_BOUNDS.age.min} max={INPUT_BOUNDS.age.max} value={p.retirementAge} onChange={(v) => setProfile({ retirementAge: v })} />
+          <NumberField label="연금 개시 나이" suffix="세" min={INPUT_BOUNDS.age.min} max={INPUT_BOUNDS.age.max} value={p.pensionStartAge} onChange={(v) => setProfile({ pensionStartAge: v })} />
+          <NumberField label="종료 나이" suffix="세" min={INPUT_BOUNDS.age.min} max={INPUT_BOUNDS.age.max} value={p.endAge} onChange={(v) => setProfile({ endAge: v })} />
         </div>
       </Group>
 

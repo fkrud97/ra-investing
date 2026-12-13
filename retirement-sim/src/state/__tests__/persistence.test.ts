@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { defaultScenario as def } from '../../data/defaultScenario';
+import { ETF_PRESETS } from '../../data/presets';
+import { getRegulation } from '../../config/regulation';
+import { buildEtfMap, validateScenario } from '../../engine';
 import {
   STORAGE_KEY, exportScenarioJson, importScenarioJson, loadScenario, saveScenario,
 } from '../persistence';
@@ -43,9 +46,25 @@ describe('persistence bounds', () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toContain('profile.endAge');
   });
-  it('a stored out-of-range scenario is not loaded (falls back instead of hanging)', () => {
+  it('a stored out-of-range scenario is kept (not silently discarded) and validateScenario reports it fast', () => {
     const st = memStorage();
     st.setItem(STORAGE_KEY, JSON.stringify(huge));
+    const loaded = loadScenario(st);
+    expect(loaded?.profile.endAge).toBe(1e7);
+    const t0 = performance.now();
+    const v = validateScenario(loaded!, buildEtfMap(ETF_PRESETS, loaded!), getRegulation(loaded!.regulationId, loaded!.customRegulations));
+    expect(v.errors.some((e) => e.code === 'OUT_OF_RANGE')).toBe(true);
+    expect(performance.now() - t0).toBeLessThan(200);
+  });
+  it('a UI-reachable out-of-range value (ISA cycle 1년) survives reload', () => {
+    const st = memStorage();
+    const s = { ...def, accounts: def.accounts.map((a) => (a.kind === 'isa' ? { ...a, isaCycleYears: 1 } : a)) };
+    saveScenario(st, s);
+    expect(loadScenario(st)).toEqual(s);
+  });
+  it('structurally broken saves still fall back', () => {
+    const st = memStorage();
+    st.setItem(STORAGE_KEY, JSON.stringify({ ...def, profile: { ...def.profile, endAge: 'x' } }));
     expect(loadScenario(st)).toBeNull();
   });
 });

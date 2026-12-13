@@ -112,7 +112,7 @@ describe('AccountsTab', () => {
     const s = useSimStore.getState().scenario;
     expect(s.accounts.some((a) => a.id === 'pension-savings')).toBe(false);
     expect(s.options.refundTargetAccountId).toBeUndefined();
-    expect(s.accounts.find((a) => a.id === 'isa')!.isaMaturityTargetId).toBeUndefined();
+    expect(s.accounts.find((a) => a.id === 'isa')!.isaMaturityTargetId).toBe('dc'); // falls back to the remaining DC/IRP pension account
     confirm.mockRestore();
   });
 

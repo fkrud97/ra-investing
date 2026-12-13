@@ -6,7 +6,9 @@ export function loadScenario(storage: Storage): Scenario | null {
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (raw === null) return null;
-    const r = parseScenario(JSON.parse(raw));
+    // Structure-only parse: an out-of-range value the UI allowed is kept and surfaced by validateScenario
+    // (OUT_OF_RANGE, no simulation run) rather than discarding the user's whole saved scenario.
+    const r = parseScenario(JSON.parse(raw), { bounds: false });
     return r.ok ? r.scenario : null;
   } catch {
     return null;
