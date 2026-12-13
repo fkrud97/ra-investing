@@ -5,6 +5,7 @@ import { EtfSchema } from '../../engine/schema';
 import { formatPct } from '../../lib/format';
 import { useSimStore, useSimulation } from '../../state/store';
 import { NumberField } from '../components/NumberField';
+import { hostOf, safeHref } from '../../lib/links';
 
 type Kind = Etf['allowedAccounts'][number];
 const KINDS: { kind: Kind; label: string }[] = [
@@ -43,10 +44,6 @@ function Badge({ children, tone }: { children: string; tone: 'warn' | 'info' }) 
   );
 }
 
-function hostOf(url: string): string {
-  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
-}
-const safeHref = (u: string) => (/^https?:\/\//i.test(u) ? u : undefined);
 
 function EditDialog({
   initial, isNew, takenIds, onSave, onClose,
