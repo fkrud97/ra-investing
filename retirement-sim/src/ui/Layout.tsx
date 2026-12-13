@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { exportScenarioJson, importScenarioJson } from '../state/persistence';
 import { useSimStore } from '../state/store';
+import { StatusIcon } from './components/WarningList';
 
 export interface TabDef { id: string; title: string }
 
@@ -10,9 +11,6 @@ interface Props {
   onSelect(id: string): void;
   children: ReactNode;
 }
-
-const buttonClass =
-  'rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm hover:bg-[var(--page)] cursor-pointer';
 
 function formatTime(ms: number): string {
   const d = new Date(ms);
@@ -65,89 +63,112 @@ export function Layout({ tabs, activeId, onSelect, children }: Props) {
   };
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-7xl flex-col gap-4 p-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">한국형 다계좌 ETF 은퇴 시뮬레이터</h1>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-[var(--text-secondary)]" aria-live="polite">
-            {lastSavedAt === null ? '자동 저장' : `저장됨 ✓ ${formatTime(lastSavedAt)}`}
-          </span>
-          <button
-            type="button"
-            className={buttonClass}
-            onClick={() => downloadJson(exportScenarioJson(useSimStore.getState().scenario), 'retirement-scenario.json')}
+    <div className="min-h-screen">
+      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
+        <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-3 pb-1">
+            <h1 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">한국형 다계좌 ETF 은퇴 시뮬레이터</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-[0.8125rem] text-[var(--text-secondary)]" aria-live="polite">
+                {lastSavedAt === null ? '자동 저장' : `저장됨 ${formatTime(lastSavedAt)}`}
+              </span>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => downloadJson(exportScenarioJson(useSimStore.getState().scenario), 'retirement-scenario.json')}
+              >
+                내보내기
+              </button>
+              <button type="button" className="btn btn-sm" onClick={() => fileRef.current?.click()}>
+                가져오기
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                aria-label="시나리오 가져오기"
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(e) => void onImport(e.target.files?.[0])}
+              />
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  if (window.confirm('현재 시나리오를 예시 기본값으로 되돌릴까요?')) useSimStore.getState().resetToDefault();
+                }}
+              >
+                초기화
+              </button>
+            </div>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="화면"
+            className="-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6"
           >
-            내보내기
-          </button>
-          <button type="button" className={buttonClass} onClick={() => fileRef.current?.click()}>
-            가져오기
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            aria-label="시나리오 가져오기"
-            className="sr-only"
-            tabIndex={-1}
-            onChange={(e) => void onImport(e.target.files?.[0])}
-          />
-          <button
-            type="button"
-            className={buttonClass}
-            onClick={() => {
-              if (window.confirm('현재 시나리오를 예시 기본값으로 되돌릴까요?')) useSimStore.getState().resetToDefault();
-            }}
-          >
-            초기화
-          </button>
+            {tabs.map((t, i) => {
+              const selected = t.id === activeId;
+              return (
+                <button
+                  key={t.id}
+                  ref={(el) => {
+                    tabRefs.current[t.id] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`tab-${t.id}`}
+                  aria-selected={selected}
+                  aria-controls={selected ? `panel-${t.id}` : undefined}
+                  tabIndex={selected ? 0 : -1}
+                  className={`relative shrink-0 cursor-pointer whitespace-nowrap px-3 pt-2.5 pb-3 text-[0.9375rem] outline-offset-[-2px] after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full first:pl-0 first:after:left-0 ${
+                    selected
+                      ? 'font-semibold text-[var(--text-primary)] after:bg-[var(--accent)]'
+                      : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] after:bg-transparent'
+                  }`}
+                  onClick={() => onSelect(t.id)}
+                  onKeyDown={(e) => onTabKey(e, i)}
+                >
+                  {t.title}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </header>
 
-      {importError && (
-        <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-[var(--status-critical)] bg-[var(--critical-wash)] px-4 py-3 text-sm">
-          <span>
-            <strong className="text-[var(--critical-text)]">가져오기 실패:</strong> {importError} (기존 시나리오는 그대로 유지됩니다)
-          </span>
-          <button type="button" className="text-[var(--text-secondary)]" aria-label="오류 닫기" onClick={() => setImportError(null)}>
-            ✕
-          </button>
-        </div>
-      )}
-
-      <div role="tablist" aria-label="화면" className="flex flex-wrap gap-1 border-b border-[var(--border)]">
-        {tabs.map((t, i) => {
-          const selected = t.id === activeId;
-          return (
-            <button
-              key={t.id}
-              ref={(el) => {
-                tabRefs.current[t.id] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`tab-${t.id}`}
-              aria-selected={selected}
-              aria-controls={selected ? `panel-${t.id}` : undefined}
-              tabIndex={selected ? 0 : -1}
-              className={`-mb-px cursor-pointer border-b-2 px-3 py-2 text-sm ${
-                selected
-                  ? 'border-[var(--accent)] font-semibold text-[var(--text-primary)]'
-                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-              onClick={() => onSelect(t.id)}
-              onKeyDown={(e) => onTabKey(e, i)}
-            >
-              {t.title}
+      <div className="mx-auto flex max-w-[90rem] flex-col gap-6 px-4 pt-6 pb-16 sm:px-6">
+        {importError && (
+          <div
+            role="alert"
+            className="flex items-start justify-between gap-3 rounded-lg bg-[var(--critical-wash)] px-4 py-3 text-[0.875rem]"
+          >
+            <span className="flex gap-2">
+              <StatusIcon tone="critical" />
+              <span>
+                <strong className="font-semibold text-[var(--critical-text)]">가져오기 실패:</strong> {importError}
+                <span className="block text-[var(--text-secondary)]">기존 시나리오는 그대로 유지됩니다. 파일 내용을 확인한 뒤 다시 가져오세요.</span>
+              </span>
+            </span>
+            <button type="button" className="btn-text touch-target text-[var(--text-secondary)]" aria-label="오류 닫기" onClick={() => setImportError(null)}>
+              ✕
             </button>
-          );
-        })}
-      </div>
+          </div>
+        )}
 
-      <main>
-        <div role="tabpanel" id={`panel-${activeId}`} aria-labelledby={`tab-${activeId}`} tabIndex={0}>
-          {children}
-        </div>
-      </main>
+        <main>
+          <div
+            role="tabpanel"
+            id={`panel-${activeId}`}
+            aria-labelledby={`tab-${activeId}`}
+            tabIndex={0}
+            className="rounded-sm focus-visible:outline-offset-4"
+          >
+            {children}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

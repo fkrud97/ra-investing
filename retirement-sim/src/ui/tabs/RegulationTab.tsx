@@ -5,29 +5,35 @@ import { simulate, type RegulationConfig } from '../../engine';
 import { formatKrw } from '../../lib/format';
 import { useSimStore } from '../../state/store';
 import { NumberField } from '../components/NumberField';
+import { PageHeader, SectionTitle } from '../components/PageHeader';
 
 const MAX_COMPARE = 3;
 
-function Badge({ children, tone = 'warn' }: { children: string; tone?: 'warn' | 'info' }) {
-  return (
-    <span
-      className={`ml-1 rounded px-1.5 py-0.5 text-xs font-medium ${
-        tone === 'warn' ? 'bg-[var(--warning-wash)] text-[var(--text-primary)]' : 'bg-[var(--grid)] text-[var(--text-secondary)]'
-      }`}
-    >
-      {children}
-    </span>
-  );
+function Badge({ children, tone = 'warn' }: { children: string; tone?: 'warn' | 'info' | 'accent' }) {
+  return <span className={tone === 'warn' ? 'badge badge-warn' : tone === 'accent' ? 'badge badge-accent' : 'badge'}>{children}</span>;
 }
 
 function RegulationInfo({ r }: { r: RegulationConfig }) {
+  const facts: [string, string][] = [
+    ['위험자산 한도', `${Math.round(r.riskCap * 100)}%`],
+    ['채권혼합 안전자산', `주식 ${Math.round(r.safeMixEquityCap * 100)}% 이하`],
+    ['TDF', r.tdfAsSafe ? '안전자산' : '위험자산'],
+    ['한도 초과 시', r.overLimitPolicy === 'blockNewBuys' ? '신규 매수 차단' : '강제 리밸런싱'],
+  ];
   return (
-    <p className="text-xs text-[var(--text-secondary)]">
-      위험자산 한도 {Math.round(r.riskCap * 100)}% · 채권혼합 주식 {Math.round(r.safeMixEquityCap * 100)}% 이하 안전자산 ·
-      TDF {r.tdfAsSafe ? '안전자산' : '위험자산'} · 초과 시 {r.overLimitPolicy === 'blockNewBuys' ? '신규 매수 차단' : '강제 리밸런싱'}
-      <br />
-      {r.note} (기준일 {r.asOf})
-    </p>
+    <div className="flex flex-col gap-1.5">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-[0.8125rem] sm:grid-cols-4">
+        {facts.map(([k, v]) => (
+          <div key={k} className="flex flex-col">
+            <dt className="text-[var(--text-secondary)]">{k}</dt>
+            <dd className="font-medium">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-[0.8125rem] text-[var(--text-secondary)]">
+        {r.note} (기준일 {r.asOf})
+      </p>
+    </div>
   );
 }
 
@@ -83,32 +89,39 @@ export function RegulationTab() {
   };
 
   const patch = (p: Partial<RegulationConfig>) => setDraft((d) => (d ? { ...d, ...p } : d));
-  const inputCls = 'rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm';
+  const inputCls = 'field-input';
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h2 className="mb-3 text-lg font-semibold">규제 시나리오</h2>
-        <div className="mb-3 flex items-center gap-2">
-          <label htmlFor="reg-active" className="text-sm">현재 적용</label>
-          <select
-            id="reg-active"
-            className={inputCls}
-            value={scenario.regulationId}
-            onChange={(e) => setRegulationId(e.target.value)}
-          >
-            {all.map((r) => (
-              <option key={r.id} value={r.id}>{r.label}{r.confirmed ? '' : ' (미확정)'}</option>
-            ))}
-          </select>
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        title="규제 시나리오"
+        description="연금계좌 위험자산 한도 같은 규제 가정을 고르고, 같은 시나리오를 규제별로 계산해 비교합니다."
+      />
+
+      <section className="flex flex-col gap-3" aria-labelledby="reg-list-title">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <SectionTitle id="reg-list-title" title="규제 목록" description={`비교할 규제를 최대 ${MAX_COMPARE}개까지 체크하세요.`} />
+          <div className="flex w-full flex-col gap-1 sm:w-72">
+            <label htmlFor="reg-active" className="field-label">현재 적용</label>
+            <select
+              id="reg-active"
+              className={inputCls}
+              value={scenario.regulationId}
+              onChange={(e) => setRegulationId(e.target.value)}
+            >
+              {all.map((r) => (
+                <option key={r.id} value={r.id}>{r.label}{r.confirmed ? '' : ' (미확정)'}</option>
+              ))}
+            </select>
+          </div>
         </div>
-        <ul className="flex flex-col divide-y divide-[var(--border)]">
+        <ul className="panel flex flex-col divide-y divide-[var(--border)]">
           {all.map((r) => {
             const isCustom = scenario.customRegulations.some((c) => c.id === r.id);
             const checked = selected.includes(r.id);
             return (
-              <li key={r.id} className="flex flex-col gap-1 py-2">
-                <div className="flex flex-wrap items-center gap-2">
+              <li key={r.id} className="flex gap-3 px-4 py-3.5 sm:px-5">
+                <span className="touch-target flex shrink-0 items-start justify-center pt-0.5">
                   <input
                     id={`cmp-${r.id}`}
                     type="checkbox"
@@ -117,41 +130,43 @@ export function RegulationTab() {
                     disabled={!checked && selected.length >= MAX_COMPARE}
                     onChange={() => toggle(r.id)}
                   />
-                  <span className="font-medium">{r.label}</span>
-                  {!r.confirmed && <Badge>미확정</Badge>}
-                  {scenario.regulationId === r.id && <Badge tone="info">적용 중</Badge>}
-                  {isCustom && <Badge tone="info">사용자 정의</Badge>}
-                  {isCustom && (
-                    <button
-                      type="button"
-                      className="ml-auto text-sm text-[var(--accent)]"
-                      aria-label={`${r.label} 편집`}
-                      onClick={() => { setError(null); setDraft(r); }}
-                    >
-                      편집
-                    </button>
-                  )}
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label htmlFor={`cmp-${r.id}`} className="cursor-pointer font-semibold">{r.label}</label>
+                    {!r.confirmed && <Badge>미확정</Badge>}
+                    {scenario.regulationId === r.id && <Badge tone="accent">적용 중</Badge>}
+                    {isCustom && <Badge tone="info">사용자 정의</Badge>}
+                    {isCustom && (
+                      <button
+                        type="button"
+                        className="btn-text touch-target ml-auto"
+                        aria-label={`${r.label} 편집`}
+                        onClick={() => { setError(null); setDraft(r); }}
+                      >
+                        편집
+                      </button>
+                    )}
+                  </div>
+                  <RegulationInfo r={r} />
                 </div>
-                <RegulationInfo r={r} />
               </li>
             );
           })}
         </ul>
-        <button
-          type="button"
-          className="mt-3 rounded-md border border-[var(--border)] px-3 py-1.5 text-sm"
-          onClick={startNew}
-        >
-          사용자 정의 규제 추가
-        </button>
+        <div>
+          <button type="button" className="btn" onClick={startNew}>
+            사용자 정의 규제 추가
+          </button>
+        </div>
       </section>
 
       {draft && (
-        <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4" aria-label="규제 편집">
-          <h3 className="mb-3 text-base font-semibold">규제 편집</h3>
+        <section className="panel p-4 sm:p-5" aria-label="규제 편집">
+          <h3 className="mb-4 text-[1.0625rem] font-semibold">규제 편집</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div className="flex flex-col gap-1">
-              <label htmlFor="reg-label" className="text-xs text-[var(--text-secondary)]">이름</label>
+              <label htmlFor="reg-label" className="field-label">이름</label>
               <input id="reg-label" className={inputCls} value={draft.label} onChange={(e) => patch({ label: e.target.value })} />
             </div>
             <NumberField
@@ -159,7 +174,7 @@ export function RegulationTab() {
               hint="50%~100%" onChange={(v) => patch({ riskCap: v })}
             />
             <div className="flex flex-col gap-1">
-              <label htmlFor="reg-mix" className="text-xs text-[var(--text-secondary)]">채권혼합 주식비중 상한</label>
+              <label htmlFor="reg-mix" className="field-label">채권혼합 주식비중 상한</label>
               <select
                 id="reg-mix" className={inputCls} value={String(draft.safeMixEquityCap)}
                 onChange={(e) => patch({ safeMixEquityCap: Number(e.target.value) })}
@@ -169,7 +184,7 @@ export function RegulationTab() {
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="reg-policy" className="text-xs text-[var(--text-secondary)]">한도 초과 시 처리</label>
+              <label htmlFor="reg-policy" className="field-label">한도 초과 시 처리</label>
               <select
                 id="reg-policy" className={inputCls} value={draft.overLimitPolicy}
                 onChange={(e) => patch({ overLimitPolicy: e.target.value as RegulationConfig['overLimitPolicy'] })}
@@ -178,53 +193,61 @@ export function RegulationTab() {
                 <option value="forceRebalance">강제 리밸런싱</option>
               </select>
             </div>
-            <label className="flex items-center gap-2 self-end text-sm">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="reg-note" className="field-label">메모</label>
+              <input id="reg-note" className={inputCls} value={draft.note} onChange={(e) => patch({ note: e.target.value })} />
+            </div>
+            <label className="touch-target flex items-center gap-2 self-end py-2 text-[0.875rem]">
               <input type="checkbox" checked={draft.tdfAsSafe} onChange={(e) => patch({ tdfAsSafe: e.target.checked })} />
               적격 TDF를 안전자산으로 간주
             </label>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="reg-note" className="text-xs text-[var(--text-secondary)]">메모</label>
-              <input id="reg-note" className={inputCls} value={draft.note} onChange={(e) => patch({ note: e.target.value })} />
-            </div>
           </div>
-          {error && <p role="alert" className="mt-2 text-sm text-[var(--critical-text)]">{error}</p>}
-          <div className="mt-3 flex gap-2">
-            <button type="button" className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white" onClick={save}>규제 저장</button>
-            <button type="button" className="rounded-md border border-[var(--border)] px-3 py-1.5 text-sm" onClick={() => { setDraft(null); setError(null); }}>취소</button>
+          {error && <p role="alert" className="mt-3 rounded-md bg-[var(--critical-wash)] px-3 py-2 text-[0.875rem] text-[var(--critical-text)]">{error}</p>}
+          <div className="mt-4 flex gap-2">
+            <button type="button" className="btn btn-primary" onClick={save}>규제 저장</button>
+            <button type="button" className="btn" onClick={() => { setDraft(null); setError(null); }}>취소</button>
           </div>
         </section>
       )}
 
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h3 className="mb-2 text-base font-semibold">규제별 결과 비교</h3>
+      <section className="flex flex-col gap-3" aria-labelledby="reg-compare-title">
+        <SectionTitle
+          id="reg-compare-title"
+          title="규제별 결과 비교"
+          description="같은 시나리오를 선택한 규제로 각각 계산한 결과입니다."
+        />
         {rows.length === 0 ? (
-          <p className="text-sm text-[var(--text-secondary)]">위 목록에서 최대 {MAX_COMPARE}개를 선택하면 같은 시나리오를 각 규제로 계산해 비교합니다.</p>
+          <p className="panel px-4 py-6 text-[0.875rem] text-[var(--text-secondary)] sm:px-5">
+            위 목록에서 최대 {MAX_COMPARE}개를 선택하면 같은 시나리오를 각 규제로 계산해 비교합니다.
+          </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table aria-label="규제 비교" className="w-full min-w-[40rem] border-collapse text-right text-sm tabular-nums">
+          <div className="panel overflow-x-auto">
+            <table aria-label="규제 비교" className="data-table min-w-[40rem]">
               <thead>
-                <tr className="text-xs text-[var(--text-secondary)]">
-                  <th scope="col" className="px-2 py-2 text-left">규제</th>
-                  <th scope="col" className="px-2 py-2">은퇴 시 세후 실질자산</th>
-                  <th scope="col" className="px-2 py-2">평생 세금</th>
-                  <th scope="col" className="px-2 py-2">고갈 나이</th>
-                  <th scope="col" className="px-2 py-2">DC 위험자산 비중 초과 경고</th>
+                <tr>
+                  <th scope="col">규제</th>
+                  <th scope="col" className="num">은퇴 시 세후 실질자산</th>
+                  <th scope="col" className="num">평생 세금</th>
+                  <th scope="col" className="num">고갈 나이</th>
+                  <th scope="col" className="num">DC 위험자산 비중 초과 경고</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.reg.id} className="border-t border-[var(--border)]">
-                    <th scope="row" className="px-2 py-1.5 text-left font-normal">
-                      {r.reg.label}{!r.reg.confirmed && <Badge>미확정</Badge>}
+                  <tr key={r.reg.id}>
+                    <th scope="row">
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        {r.reg.label}{!r.reg.confirmed && <Badge>미확정</Badge>}
+                      </span>
                     </th>
                     {r.failed ? (
-                      <td colSpan={4} className="px-2 py-1.5 text-left text-[var(--critical-text)]">입력 오류로 계산할 수 없습니다.</td>
+                      <td colSpan={4} className="text-[var(--critical-text)]">입력 오류로 계산할 수 없습니다. 시뮬레이터 탭의 입력 오류를 먼저 고치세요.</td>
                     ) : (
                       <>
-                        <td className="px-2 py-1.5">{formatKrw(r.afterTaxReal)}</td>
-                        <td className="px-2 py-1.5">{formatKrw(r.totalTax)}</td>
-                        <td className="px-2 py-1.5">{r.depletionAge === null ? '고갈 없음' : `${Math.round(r.depletionAge * 10) / 10}세`}</td>
-                        <td className="px-2 py-1.5">{r.riskWarnings}건</td>
+                        <td className="num">{formatKrw(r.afterTaxReal)}</td>
+                        <td className="num">{formatKrw(r.totalTax)}</td>
+                        <td className="num">{r.depletionAge === null ? '고갈 없음' : `${Math.round(r.depletionAge * 10) / 10}세`}</td>
+                        <td className="num">{r.riskWarnings}건</td>
                       </>
                     )}
                   </tr>

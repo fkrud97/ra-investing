@@ -8,6 +8,7 @@ import { BLOCKING_CODES, KIND_LABELS } from '../../lib/accountDefaults';
 import { HoldingsEditor } from './HoldingsEditor';
 import { NumberField } from './NumberField';
 import { RiskBar } from './RiskBar';
+import { StatusIcon, WarningRow } from './WarningList';
 
 interface Props {
   account: Account;
@@ -18,16 +19,14 @@ interface Props {
   onRemove(id: string): void;
 }
 
-const inputClass =
-  'w-full min-w-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm focus:outline-2 focus:outline-[var(--accent)]';
-const btn =
-  'cursor-pointer rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm hover:bg-[var(--page)] disabled:cursor-not-allowed disabled:opacity-50';
+const inputClass = 'field-input';
+const btn = 'btn';
 
 function Field({ label, children }: { label: string; children: (id: string) => ReactNode }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs text-[var(--text-secondary)]">
+    <div className="flex min-w-0 flex-col gap-1">
+      <label htmlFor={id} className="field-label">
         {label}
       </label>
       {children(id)}
@@ -91,21 +90,24 @@ export function AccountCard({ account, scenario, etfs, regulation, onSave, onRem
     <section
       role="region"
       aria-label={account.label}
-      className="flex flex-col gap-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4"
+      className="panel flex flex-col"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 id={headingId} className="text-base font-semibold">
+      <header className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-4 py-3 sm:px-5">
+        <div className="min-w-0">
+          <h3 id={headingId} className="truncate text-[1.0625rem] font-semibold leading-snug">
             {draft.label}
           </h3>
-          <p className="text-xs text-[var(--text-secondary)]">{KIND_LABELS[draft.kind]}</p>
+          {draft.label !== KIND_LABELS[draft.kind] && (
+            <p className="text-[0.8125rem] text-[var(--text-secondary)]">{KIND_LABELS[draft.kind]}</p>
+          )}
         </div>
-        <button type="button" className={btn} onClick={() => onRemove(account.id)}>
+        <button type="button" className="btn btn-sm" onClick={() => onRemove(account.id)}>
           삭제
         </button>
       </header>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="flex flex-col gap-5 px-4 py-4 sm:px-5">
+      <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2 2xl:grid-cols-3">
         <Field label="계좌 이름">
           {(id) => (
             <input id={id} className={inputClass} value={draft.label} onChange={(e) => set({ label: e.target.value })} />
@@ -235,42 +237,48 @@ export function AccountCard({ account, scenario, etfs, regulation, onSave, onRem
       )}
 
       {blocking.length > 0 && (
-        <div role="alert" className="rounded-md border border-[var(--status-critical)] bg-[var(--critical-wash)] p-3 text-sm">
-          <p className="font-semibold text-[var(--critical-text)]">
-            {capExceeded ? '위험자산 한도 초과 — 이 상태로는 저장할 수 없습니다' : '편입 불가 ETF — 이 상태로는 저장할 수 없습니다'}
-          </p>
-          <ul className="mt-1 list-disc pl-5">
-            {blocking.map((i, k) => (
-              <li key={k}>{i.message}</li>
-            ))}
-          </ul>
-          {capExceeded && (
-            <button type="button" className={`${btn} mt-2`} onClick={applySuggestion}>
-              안전자산 대체안 적용
-            </button>
-          )}
+        <div role="alert" className="flex gap-2.5 rounded-md bg-[var(--critical-wash)] px-3 py-3 text-[0.875rem]">
+          <StatusIcon tone="critical" />
+          <div className="min-w-0">
+            <p className="font-semibold text-[var(--critical-text)]">
+              {capExceeded ? '위험자산 한도 초과: 이 상태로는 저장할 수 없습니다' : '편입 불가 ETF: 이 상태로는 저장할 수 없습니다'}
+            </p>
+            <ul className="mt-1 list-disc pl-4">
+              {blocking.map((i, k) => (
+                <li key={k}>{i.message}</li>
+              ))}
+            </ul>
+            <p className="mt-1 text-[0.8125rem] text-[var(--text-secondary)]">
+              {capExceeded
+                ? '위험자산 비중을 낮추거나 아래 대체안을 적용하면 저장할 수 있습니다.'
+                : '편입할 수 없는 ETF를 제거하거나 다른 ETF로 바꾸세요.'}
+            </p>
+            {capExceeded && (
+              <button type="button" className={`${btn} btn-sm mt-2`} onClick={applySuggestion}>
+                안전자산 대체안 적용
+              </button>
+            )}
+          </div>
         </div>
       )}
 
       {others.length > 0 && (
-        <ul className="flex flex-col gap-1 text-sm">
+        <ul className="flex flex-col gap-2">
           {others.map((i, k) => (
-            <li key={k} className="rounded-md bg-[var(--warning-wash)] px-3 py-1.5">
-              <span className="sr-only">경고: </span>
-              {i.message}
-            </li>
+            <WarningRow key={k} message={i.message} />
           ))}
         </ul>
       )}
+      </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={`${btn} border-[var(--accent)] font-semibold`} onClick={save}>
+      <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] px-4 py-3 sm:px-5">
+        <button type="button" className={`${btn} btn-primary`} onClick={save}>
           저장
         </button>
         <button type="button" className={btn} disabled={!dirty} onClick={() => { setDraft(account); setRejected(false); }}>
           되돌리기
         </button>
-        <span className="text-xs text-[var(--text-secondary)]" aria-live="polite">
+        <span className="text-[0.8125rem] text-[var(--text-secondary)]" aria-live="polite">
           {rejected
             ? '저장하지 못했습니다: 위 오류를 먼저 해결하세요.'
             : savedAt && !dirty

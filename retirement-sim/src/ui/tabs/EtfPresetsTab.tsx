@@ -5,6 +5,7 @@ import { EtfSchema } from '../../engine/schema';
 import { formatPct } from '../../lib/format';
 import { useEtfContext, useSimStore } from '../../state/store';
 import { NumberField } from '../components/NumberField';
+import { PageHeader } from '../components/PageHeader';
 import { hostOf, safeHref } from '../../lib/links';
 
 type Kind = Etf['allowedAccounts'][number];
@@ -33,15 +34,7 @@ function blankEtf(): Etf {
 }
 
 function Badge({ children, tone }: { children: string; tone: 'warn' | 'info' }) {
-  return (
-    <span
-      className={`ml-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ${
-        tone === 'warn' ? 'bg-[var(--warning-wash)] text-[var(--text-primary)]' : 'bg-[var(--grid)] text-[var(--text-secondary)]'
-      }`}
-    >
-      {children}
-    </span>
-  );
+  return <span className={tone === 'warn' ? 'badge badge-warn' : 'badge'}>{children}</span>;
 }
 
 
@@ -52,7 +45,7 @@ function EditDialog({
   const [error, setError] = useState<string | null>(null);
   const [sourcesText, setSourcesText] = useState(initial.sources.join('\n'));
   const set = <K extends keyof Etf>(k: K, v: Etf[K]) => setD((p) => ({ ...p, [k]: v }));
-  const inputCls = 'w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm';
+  const inputCls = 'field-input';
 
   const save = () => {
     let next: Etf = { ...d, sources: sourcesText.split('\n').map((s) => s.trim()).filter(Boolean) };
@@ -77,31 +70,31 @@ function EditDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-30 flex items-start justify-center overflow-auto bg-black/40 p-4">
+    <div className="fixed inset-0 z-30 flex items-start justify-center overflow-auto bg-black/45 p-4 sm:p-8">
       <div
         role="dialog" aria-modal="true" aria-label={isNew ? '새 ETF 추가' : `${initial.name} 편집`}
-        className="w-full max-w-3xl rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl"
+        className="panel w-full max-w-3xl p-5"
       >
-        <h3 className="mb-3 text-lg font-semibold">{isNew ? '새 ETF 추가' : `${initial.name} 편집`}</h3>
+        <h3 className="mb-4 text-[1.0625rem] font-semibold">{isNew ? '새 ETF 추가' : `${initial.name} 편집`}</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="flex flex-col gap-1">
-            <label htmlFor="etf-name" className="text-xs text-[var(--text-secondary)]">ETF 이름</label>
+            <label htmlFor="etf-name" className="field-label">ETF 이름</label>
             <input id="etf-name" className={inputCls} value={d.name} onChange={(e) => set('name', e.target.value)} />
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="etf-ticker" className="text-xs text-[var(--text-secondary)]">티커</label>
+            <label htmlFor="etf-ticker" className="field-label">티커</label>
             <input id="etf-ticker" className={inputCls} value={d.ticker} disabled={!isNew} onChange={(e) => set('ticker', e.target.value)} />
           </div>
           {isNew && (
             <>
               <div className="flex flex-col gap-1">
-                <label htmlFor="etf-listing" className="text-xs text-[var(--text-secondary)]">상장</label>
+                <label htmlFor="etf-listing" className="field-label">상장</label>
                 <select id="etf-listing" className={inputCls} value={d.listing} onChange={(e) => set('listing', e.target.value as Etf['listing'])}>
                   <option value="KR">국내</option><option value="US">해외</option>
                 </select>
               </div>
               <div className="flex flex-col gap-1">
-                <label htmlFor="etf-cat" className="text-xs text-[var(--text-secondary)]">분류</label>
+                <label htmlFor="etf-cat" className="field-label">분류</label>
                 <select id="etf-cat" className={inputCls} value={d.category} onChange={(e) => set('category', e.target.value as Etf['category'])}>
                   {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
@@ -109,13 +102,13 @@ function EditDialog({
             </>
           )}
           <div className="flex flex-col gap-1">
-            <label htmlFor="etf-class" className="text-xs text-[var(--text-secondary)]">기본 연금 분류</label>
+            <label htmlFor="etf-class" className="field-label">기본 연금 분류</label>
             <select id="etf-class" className={inputCls} value={d.pensionClass} onChange={(e) => set('pensionClass', e.target.value as Etf['pensionClass'])}>
               <option value="risky">위험자산</option><option value="safe">안전자산</option><option value="excluded">연금 제외</option>
             </select>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="etf-freq" className="text-xs text-[var(--text-secondary)]">분배주기</label>
+            <label htmlFor="etf-freq" className="field-label">분배주기</label>
             <select id="etf-freq" className={inputCls} value={d.distributionFreq} onChange={(e) => set('distributionFreq', e.target.value as Etf['distributionFreq'])}>
               {Object.entries(FREQ).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
@@ -128,10 +121,10 @@ function EditDialog({
           <NumberField label="분배금 비과세 비율" kind="percent" value={d.taxFreeRatio} onChange={(v) => set('taxFreeRatio', v)} />
         </div>
         <fieldset className="mt-3">
-          <legend className="text-xs text-[var(--text-secondary)]">허용 계좌</legend>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <legend className="field-label">허용 계좌</legend>
+          <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
             {KINDS.map(({ kind, label }) => (
-              <label key={kind} className="flex items-center gap-1 text-sm">
+              <label key={kind} className="touch-target flex items-center gap-2 text-[0.875rem]">
                 <input
                   type="checkbox" checked={d.allowedAccounts.includes(kind)}
                   onChange={(e) => set('allowedAccounts', e.target.checked ? [...d.allowedAccounts, kind] : d.allowedAccounts.filter((k) => k !== kind))}
@@ -142,28 +135,28 @@ function EditDialog({
           </div>
         </fieldset>
         <fieldset className="mt-3">
-          <legend className="text-xs text-[var(--text-secondary)]">플래그</legend>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <legend className="field-label">플래그</legend>
+          <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
             {FLAGS.map(({ key, label }) => (
-              <label key={key} className="flex items-center gap-1 text-sm">
+              <label key={key} className="touch-target flex items-center gap-2 text-[0.875rem]">
                 <input type="checkbox" checked={d[key]} onChange={(e) => set(key, e.target.checked)} />
                 {label}
               </label>
             ))}
-            <label className="flex items-center gap-1 text-sm">
+            <label className="touch-target flex items-center gap-2 text-[0.875rem]">
               <input type="checkbox" checked={d.verified} onChange={(e) => set('verified', e.target.checked)} />
               검증됨
             </label>
           </div>
         </fieldset>
         <div className="mt-3 flex flex-col gap-1">
-          <label htmlFor="etf-sources" className="text-xs text-[var(--text-secondary)]">출처 URL (줄마다 하나)</label>
+          <label htmlFor="etf-sources" className="field-label">출처 URL (줄마다 하나)</label>
           <textarea id="etf-sources" rows={2} className={inputCls} value={sourcesText} onChange={(e) => setSourcesText(e.target.value)} />
         </div>
-        {error && <p role="alert" className="mt-2 text-sm text-[var(--critical-text)]">{error}</p>}
-        <div className="mt-4 flex justify-end gap-2">
-          <button type="button" className="rounded-md border border-[var(--border)] px-3 py-1.5 text-sm" onClick={onClose}>취소</button>
-          <button type="button" className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white" onClick={save}>저장</button>
+        {error && <p role="alert" className="mt-3 rounded-md bg-[var(--critical-wash)] px-3 py-2 text-[0.875rem] text-[var(--critical-text)]">{error}</p>}
+        <div className="mt-5 flex justify-end gap-2">
+          <button type="button" className="btn" onClick={onClose}>취소</button>
+          <button type="button" className="btn btn-primary" onClick={save}>저장</button>
         </div>
       </div>
     </div>
@@ -188,99 +181,112 @@ export function EtfPresetsTab() {
     );
   }, [etfs, query, category]);
 
+  const headers: { label: string; num?: boolean }[] = [
+    { label: '티커' }, { label: '분류' }, { label: '연금분류' },
+    { label: '주식비중', num: true }, { label: '총보수', num: true }, { label: '기대수익률', num: true },
+    { label: '분배율', num: true }, { label: '분배주기' }, { label: '검증' }, { label: '기준일', num: true }, { label: '출처' },
+  ];
+
   return (
-    <div className="flex flex-col gap-4">
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h2 className="mb-3 text-lg font-semibold">ETF 프리셋</h2>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="etf-search" className="text-xs text-[var(--text-secondary)]">검색</label>
-            <input
-              id="etf-search" type="search" placeholder="이름 또는 티커"
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm"
-              value={query} onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="etf-category" className="text-xs text-[var(--text-secondary)]">분류</label>
-            <select
-              id="etf-category" className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm"
-              value={category} onChange={(e) => setCategory(e.target.value)}
-            >
-              <option value="">전체</option>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-          <button
-            type="button" className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white"
-            onClick={() => setEditing({ etf: blankEtf(), isNew: true })}
-          >
-            새 ETF 추가
-          </button>
-          <span className="text-sm text-[var(--text-secondary)]">{rows.length}개 · 연금분류는 현재 규제({regulation.label}) 기준</span>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="ETF 프리셋"
+        description={`시뮬레이션에 쓰는 ETF 가정(수익률, 보수, 분배)입니다. 연금분류는 현재 적용 중인 규제 “${regulation.label}” 기준입니다.`}
+      />
+      <section className="flex flex-wrap items-end gap-3" aria-label="ETF 찾기">
+        <div className="flex w-full flex-col gap-1 sm:w-60">
+          <label htmlFor="etf-search" className="field-label">검색</label>
+          <input
+            id="etf-search" type="search" placeholder="이름 또는 티커"
+            className="field-input"
+            value={query} onChange={(e) => setQuery(e.target.value)}
+          />
         </div>
+        <div className="flex w-full flex-col gap-1 sm:w-48">
+          <label htmlFor="etf-category" className="field-label">분류</label>
+          <select
+            id="etf-category" className="field-input"
+            value={category} onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value="">전체</option>
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+        <button
+          type="button" className="btn btn-primary"
+          onClick={() => setEditing({ etf: blankEtf(), isNew: true })}
+        >
+          새 ETF 추가
+        </button>
+        <span className="text-[0.8125rem] text-[var(--text-secondary)] sm:ml-auto" aria-live="polite">{rows.length}개 표시</span>
       </section>
 
-      <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)]">
-        <div className="max-h-[36rem] overflow-auto">
-          <table className="w-full min-w-[70rem] border-collapse [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap text-right text-sm tabular-nums">
-            <thead className="sticky top-0 z-10 bg-[var(--surface)] shadow-[0_1px_0_var(--border)]">
-              <tr className="text-xs text-[var(--text-secondary)]">
-                {['이름', '', '티커', '분류', '연금분류', '주식비중', '총보수', '기대수익률', '분배율', '분배주기', '검증', '기준일', '출처'].map((h, i) => (
-                  <th key={i} scope="col" className={`px-2 py-2 ${i < 5 ? 'text-left' : ''}`}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((e) => {
-                const edited = presetIds.has(e.id) && scenario.etfOverrides[e.id] !== undefined;
-                const custom = !presetIds.has(e.id);
-                return (
-                  <tr key={e.id} className="border-t border-[var(--border)]">
-                    <th scope="row" className="px-2 py-1.5 text-left font-normal">
-                      {e.name}
-                      {edited && <Badge tone="info">수정됨</Badge>}
-                      {custom && <Badge tone="info">사용자 추가</Badge>}
-                      {!e.verified && <Badge tone="warn">미확인</Badge>}
-                    </th>
-                    <td className="text-left whitespace-nowrap px-2 py-1.5">
-                      <button type="button" className="mr-2 text-[var(--accent)]" aria-label={`${e.name} 편집`} onClick={() => setEditing({ etf: e, isNew: false })}>편집</button>
+      <div className="panel max-h-[40rem] overflow-auto">
+        <table className="data-table min-w-[74rem]">
+          <thead>
+            <tr>
+              <th scope="col" className="sticky left-0 z-[3] min-w-[9rem] sm:min-w-[15rem] border-r border-[var(--border)]">이름</th>
+              <th scope="col"><span className="sr-only">작업</span></th>
+              {headers.map((h) => (
+                <th key={h.label} scope="col" className={h.num ? 'num' : undefined}>{h.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((e) => {
+              const edited = presetIds.has(e.id) && scenario.etfOverrides[e.id] !== undefined;
+              const custom = !presetIds.has(e.id);
+              return (
+                <tr key={e.id}>
+                  <th scope="row" className="sticky left-0 z-[1] min-w-[9rem] max-w-[11rem] sm:min-w-[15rem] sm:max-w-[18rem] border-r border-[var(--border)] bg-[var(--surface)]">
+                    <span className="block">{e.name}</span>
+                    {(edited || custom || !e.verified) && (
+                      <span className="mt-1 flex flex-wrap gap-1">
+                        {edited && <Badge tone="info">수정됨</Badge>}
+                        {custom && <Badge tone="info">사용자 추가</Badge>}
+                        {!e.verified && <Badge tone="warn">미확인</Badge>}
+                      </span>
+                    )}
+                  </th>
+                  <td className="whitespace-nowrap">
+                    <span className="flex gap-3">
+                      <button type="button" className="btn-text touch-target" aria-label={`${e.name} 편집`} onClick={() => setEditing({ etf: e, isNew: false })}>편집</button>
                       {(edited || custom) && (
-                        <button type="button" className="text-[var(--text-secondary)] underline" aria-label={custom ? `${e.name} 삭제` : `${e.name} 원복`} onClick={() => resetEtf(e.id)}>
+                        <button type="button" className="btn-text touch-target text-[var(--text-secondary)]" aria-label={custom ? `${e.name} 삭제` : `${e.name} 원복`} onClick={() => resetEtf(e.id)}>
                           {custom ? '삭제' : '원복'}
                         </button>
                       )}
-                    </td>
-                    <td className="px-2 py-1.5 text-left">{e.ticker}</td>
-                    <td className="px-2 py-1.5 text-left">{e.category}</td>
-                    <td className="px-2 py-1.5 text-left">{CLASS_LABEL[effectiveClass(e, regulation)]}</td>
-                    <td className="px-2 py-1.5">{formatPct(e.equityRatio, 0)}</td>
-                    <td className="px-2 py-1.5">{formatPct(e.totalFee, 3)}</td>
-                    <td className="px-2 py-1.5">{formatPct(e.expectedReturn)}</td>
-                    <td className="px-2 py-1.5">{formatPct(e.expectedYield)}</td>
-                    <td className="px-2 py-1.5">{FREQ[e.distributionFreq]}</td>
-                    <td className="px-2 py-1.5">{e.verified ? '확인' : '미확인'}</td>
-                    <td className="px-2 py-1.5">{e.asOf}</td>
-                    <td className="px-2 py-1.5 text-left">
-                      <ul className="flex flex-col">
-                        {e.sources.map((u) => (
-                          <li key={u}>
-                            {safeHref(u) ? (
-                              <a href={u} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] underline">
-                                {hostOf(u)}
-                              </a>
-                            ) : u}
-                          </li>
-                        ))}
-                      </ul>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap">{e.ticker}</td>
+                  <td className="whitespace-nowrap">{e.category}</td>
+                  <td className="whitespace-nowrap">{CLASS_LABEL[effectiveClass(e, regulation)]}</td>
+                  <td className="num">{formatPct(e.equityRatio, 0)}</td>
+                  <td className="num">{formatPct(e.totalFee, 3)}</td>
+                  <td className="num">{formatPct(e.expectedReturn)}</td>
+                  <td className="num">{formatPct(e.expectedYield)}</td>
+                  <td className="whitespace-nowrap">{FREQ[e.distributionFreq]}</td>
+                  <td className={`whitespace-nowrap ${e.verified ? '' : 'text-[var(--warning-text)]'}`}>{e.verified ? '확인' : '미확인'}</td>
+                  <td className="num">{e.asOf}</td>
+                  <td className="min-w-[10rem]">
+                    <ul className="flex flex-col gap-0.5">
+                      {e.sources.map((u) => (
+                        <li key={u} className="break-all">
+                          {safeHref(u) ? (
+                            <a href={u} target="_blank" rel="noopener noreferrer" className="underline">
+                              {hostOf(u)}
+                            </a>
+                          ) : u}
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
       {editing && (
         <EditDialog

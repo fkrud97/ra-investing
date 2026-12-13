@@ -22,9 +22,16 @@ export function HoldingsEditor({ kind, holdings, etfs, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-2">
-      <h4 className="text-sm font-semibold">보유 ETF 비중</h4>
+      <h4 className="text-[0.875rem] font-semibold">보유 ETF 비중</h4>
       {holdings.length === 0 && (
-        <p className="text-xs text-[var(--text-secondary)]">보유 ETF 없음 — 적립금은 현금으로 남습니다.</p>
+        <p className="field-hint">보유 ETF 없음 — 적립금은 현금으로 남습니다.</p>
+      )}
+      {holdings.length > 0 && (
+        <div aria-hidden="true" className="field-label grid grid-cols-[minmax(0,1fr)_7.5rem_auto] gap-2">
+          <span>종목</span>
+          <span>비중</span>
+          <span className="invisible border border-transparent px-3.5 text-[0.875rem] font-medium">제거</span>
+        </div>
       )}
       <ul className="flex flex-col gap-2">
         {holdings.map((h, i) => {
@@ -32,14 +39,14 @@ export function HoldingsEditor({ kind, holdings, etfs, onChange }: Props) {
           const name = etf?.name ?? h.etfId;
           const inList = allowed.some((e) => e.id === h.etfId);
           return (
-            <li key={`${h.etfId}-${i}`} className="grid grid-cols-[1fr_9rem_auto] items-end gap-2">
+            <li key={`${h.etfId}-${i}`} className="grid grid-cols-[minmax(0,1fr)_7.5rem_auto] items-start gap-2">
               <div className="flex min-w-0 flex-col gap-1">
-                <label className="text-xs text-[var(--text-secondary)]" htmlFor={`${sumId}-sel-${i}`}>
+                <label className="sr-only" htmlFor={`${sumId}-sel-${i}`}>
                   {`${name} 종목`}
                 </label>
                 <select
                   id={`${sumId}-sel-${i}`}
-                  className="w-full min-w-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm"
+                  className="field-input"
                   value={h.etfId}
                   onChange={(e) => update(i, { etfId: e.target.value })}
                 >
@@ -59,6 +66,7 @@ export function HoldingsEditor({ kind, holdings, etfs, onChange }: Props) {
               </div>
               <NumberField
                 label={`${name} 비중`}
+                hideLabel
                 kind="percent"
                 step={0.1}
                 min={0}
@@ -68,7 +76,7 @@ export function HoldingsEditor({ kind, holdings, etfs, onChange }: Props) {
               />
               <button
                 type="button"
-                className="mb-0.5 cursor-pointer rounded-md border border-[var(--border)] px-2 py-1 text-xs hover:bg-[var(--page)]"
+                className="btn"
                 aria-label={`${name} 제거`}
                 onClick={() => onChange(holdings.filter((_, j) => j !== i))}
               >
@@ -81,13 +89,13 @@ export function HoldingsEditor({ kind, holdings, etfs, onChange }: Props) {
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
-          className="cursor-pointer rounded-md border border-[var(--border)] px-2 py-1 text-xs hover:bg-[var(--page)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn btn-sm"
           disabled={!addable}
           onClick={() => addable && onChange([...holdings, { etfId: addable.id, weight: 0 }])}
         >
           ETF 추가
         </button>
-        <p className="text-xs tabular-nums" aria-live="polite">
+        <p className="text-[0.8125rem]" aria-live="polite">
           비중 합계 {(sum * 100).toFixed(1)}%{' '}
           <span className={sumOk ? 'text-[var(--text-secondary)]' : 'text-[var(--critical-text)]'}>
             {sumOk ? '' : '(100%가 아님)'}

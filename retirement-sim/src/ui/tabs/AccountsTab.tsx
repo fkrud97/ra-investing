@@ -3,6 +3,7 @@ import type { AccountKind } from '../../engine';
 import { KIND_LABELS, KIND_ORDER, makeAccount } from '../../lib/accountDefaults';
 import { useEtfContext, useSimStore } from '../../state/store';
 import { AccountCard } from '../components/AccountCard';
+import { PageHeader } from '../components/PageHeader';
 
 export function AccountsTab() {
   const scenario = useSimStore((s) => s.scenario);
@@ -34,15 +35,20 @@ export function AccountsTab() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className="flex flex-wrap items-end gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="new-account-kind" className="text-xs text-[var(--text-secondary)]">
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="계좌·포트폴리오"
+        description="계좌마다 잔액, 적립액, 보유 ETF 비중을 정합니다. 각 계좌의 ‘저장’을 눌러야 시뮬레이션에 반영됩니다."
+        aside={<>현재 규제: <span className="font-medium text-[var(--text-primary)]">{regulation.label}</span></>}
+      />
+      <section className="panel flex flex-wrap items-end gap-3 p-4" aria-label="계좌 추가">
+        <div className="flex w-full flex-col gap-1 sm:w-64">
+          <label htmlFor="new-account-kind" className="field-label">
             계좌 종류
           </label>
           <select
             id="new-account-kind"
-            className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm"
+            className="field-input"
             value={kind}
             onChange={(e) => setKind(e.target.value as AccountKind)}
           >
@@ -53,22 +59,15 @@ export function AccountsTab() {
             ))}
           </select>
         </div>
-        <button
-          type="button"
-          className="cursor-pointer rounded-md border border-[var(--accent)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold hover:bg-[var(--page)]"
-          onClick={add}
-        >
+        <button type="button" className="btn btn-primary" onClick={add}>
           계좌 추가
         </button>
-        <p className="text-xs text-[var(--text-secondary)]">
-          수정 내용은 각 카드의 “저장”을 눌러야 시뮬레이션에 반영됩니다. 현재 규제: {regulation.label}
-        </p>
       </section>
 
       {scenario.accounts.length === 0 && (
-        <p className="text-sm text-[var(--text-secondary)]">계좌가 없습니다. 위에서 계좌를 추가하세요.</p>
+        <p className="text-[0.875rem] text-[var(--text-secondary)]">계좌가 없습니다. 위에서 계좌를 추가하세요.</p>
       )}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {scenario.accounts.map((a) => (
           <AccountCard
             key={a.id}

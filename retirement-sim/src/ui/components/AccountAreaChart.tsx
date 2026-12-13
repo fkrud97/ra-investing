@@ -35,9 +35,9 @@ function AccountTooltip({ row, series }: { row: Row | undefined; series: SeriesD
   if (!row) return null;
   const total = series.reduce((sum, s) => sum + (row[s.key] ?? 0), 0);
   return (
-    <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs shadow-sm">
+    <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[0.8125rem]">
       <p className="mb-1 text-[var(--text-secondary)]">
-        {row.age}세 · 합계 <span className="font-semibold text-[var(--text-primary)]">{formatWon(total)}</span>
+        {row.age}세, 합계 <span className="font-semibold text-[var(--text-primary)]">{formatWon(total)}</span>
       </p>
       <ul className="flex flex-col gap-1">
         {[...series].reverse().map((s) => (
@@ -72,7 +72,7 @@ export function AccountAreaChart({ result, accounts, retirementAge, showReal, em
   return (
     <ChartCard
       title="계좌별 잔액 (절세+재투자)"
-      subtitle={`연말 계좌 평가액(세전), ${unit} · 누적`}
+      subtitle={`연말 계좌 평가액(세전), ${unit}, 계좌별 누적`}
       legend={legend}
       empty={empty || rows.length === 0}
       chart={
@@ -125,7 +125,7 @@ export function AccountAreaChart({ result, accounts, retirementAge, showReal, em
           <caption className="sr-only">나이별 계좌 잔액 ({unit})</caption>
           <thead>
             <tr>
-              <th scope="col" className={thClass}>나이</th>
+              <th scope="col" className="text-left">나이</th>
               {series.map((s) => (
                 <th key={s.key} scope="col" className={thClass}>{s.name}</th>
               ))}
@@ -135,11 +135,11 @@ export function AccountAreaChart({ result, accounts, retirementAge, showReal, em
           <tbody>
             {rows.map((r) => (
               <tr key={r.age}>
-                <th scope="row" className={`${tdClass} font-normal`}>{r.age}세</th>
+                <th scope="row" className="whitespace-nowrap">{r.age}세</th>
                 {series.map((s) => (
                   <td key={s.key} className={tdClass}>{formatWon(r[s.key] ?? 0)}</td>
                 ))}
-                <td className={tdClass}>{formatWon(series.reduce((sum, s) => sum + (r[s.key] ?? 0), 0))}</td>
+                <td className={`${tdClass} font-semibold`}>{formatWon(series.reduce((sum, s) => sum + (r[s.key] ?? 0), 0))}</td>
               </tr>
             ))}
           </tbody>

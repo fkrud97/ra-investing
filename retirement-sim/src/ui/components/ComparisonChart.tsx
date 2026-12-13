@@ -43,7 +43,7 @@ const diffText = (v: number | undefined, base: number) => {
 function ComparisonTooltip({ row }: { row: Row | undefined }) {
   if (!row) return null;
   return (
-    <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs shadow-sm">
+    <div className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[0.8125rem]">
       <p className="mb-1 text-[var(--text-secondary)]">{row.age}세</p>
       <ul className="flex flex-col gap-1">
         {COMPARISON_SERIES.map((s) => {
@@ -51,7 +51,7 @@ function ComparisonTooltip({ row }: { row: Row | undefined }) {
           return (
             <li key={s.key} className="flex items-center gap-2">
               <svg width="12" height="4" aria-hidden="true">
-                <line x1="1" y1="2" x2="11" y2="2" stroke={s.color} strokeWidth="2" strokeLinecap="round" />
+                <line x1="1" y1="2" x2="11" y2="2" stroke={s.color} strokeWidth={s.key === 'base' ? 2 : 1.5} strokeLinecap="round" />
               </svg>
               <span className="font-semibold tabular-nums text-[var(--text-primary)]">
                 {v === undefined ? '-' : formatWon(v)}
@@ -76,7 +76,7 @@ export function ComparisonChart(props: Props) {
   return (
     <ChartCard
       title="세후 자산 3중 비교"
-      subtitle={`나이별 세후 평가액, ${unit} · 전액 일반 = 같은 적립을 모두 일반계좌로 한 경우`}
+      subtitle={`나이별 세후 평가액, ${unit}. ‘전액 일반’은 같은 적립을 모두 일반계좌로 한 경우입니다.`}
       legend={legend}
       empty={props.empty || rows.length === 0}
       chart={
@@ -121,7 +121,7 @@ export function ComparisonChart(props: Props) {
                 name={s.name}
                 type="monotone"
                 stroke={s.color}
-                strokeWidth={marks.lineWidth}
+                strokeWidth={s.key === 'base' ? marks.lineWidth : marks.compareLineWidth}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 dot={false}
@@ -137,7 +137,7 @@ export function ComparisonChart(props: Props) {
           <caption className="sr-only">나이별 세후 자산 3중 비교 ({unit})</caption>
           <thead>
             <tr>
-              <th scope="col" className={thClass}>나이</th>
+              <th scope="col" className="text-left">나이</th>
               {COMPARISON_SERIES.map((s) => (
                 <th key={s.key} scope="col" className={thClass}>{s.name}</th>
               ))}
@@ -147,7 +147,7 @@ export function ComparisonChart(props: Props) {
           <tbody>
             {rows.map((r) => (
               <tr key={r.age}>
-                <th scope="row" className={`${tdClass} font-normal`}>{r.age}세{r.age === props.retirementAge ? ' (은퇴)' : ''}</th>
+                <th scope="row" className="whitespace-nowrap">{r.age}세{r.age === props.retirementAge ? ' (은퇴)' : ''}</th>
                 {COMPARISON_SERIES.map((s) => (
                   <td key={s.key} className={tdClass}>{r[s.key] === undefined ? '-' : formatWon(r[s.key] as number)}</td>
                 ))}

@@ -3,7 +3,8 @@ import { formatKrw } from '../../lib/format';
 import { useMaxWithdrawal, useSimStore, useSimulation } from '../../state/store';
 import { AccountAreaChart } from '../components/AccountAreaChart';
 import { ComparisonChart } from '../components/ComparisonChart';
-import { KpiCard } from '../components/KpiCard';
+import { LedgerStrip } from '../components/LedgerStrip';
+import { PageHeader } from '../components/PageHeader';
 import { ProfileForm } from '../components/ProfileForm';
 import { ErrorList, WarningList } from '../components/WarningList';
 
@@ -54,51 +55,65 @@ export function SimulatorTab() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ProfileForm profile={profile} options={options} accounts={accounts} setProfile={setProfile} setOptions={setOptions} />
+      <PageHeader
+        title="시뮬레이터"
+        description="왼쪽 입력을 바꾸면 은퇴 자산, 절세 효과, 인출 가능액이 바로 다시 계산됩니다."
+      />
+      <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[20rem_minmax(0,1fr)]">
+        <aside aria-label="입력 패널" className="min-w-0 lg:sticky lg:top-4">
+          <ProfileForm profile={profile} options={options} accounts={accounts} setProfile={setProfile} setOptions={setOptions} />
+        </aside>
 
-      <ErrorList errors={validation.errors} />
+        <div className="flex min-w-0 flex-col gap-8">
+          <ErrorList errors={validation.errors} />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard
-          label="은퇴 시 세후 실질자산"
-          value={hasErrors ? null : formatKrw(base.atRetirement.afterTaxReal)}
-          secondary={`명목 ${formatKrw(base.atRetirement.afterTax)} · ${formatAge(profile.retirementAge)} 기준`}
-        />
-        <KpiCard
-          label={`평생 Tax-Alpha (${unit})`}
-          value={hasErrors ? null : formatKrw(taxAlphaLifetime)}
-          secondary={`은퇴 시점 ${formatKrw(taxAlphaAtRet)}`}
-          hint="전액 일반계좌 대비 줄어든 세금 + 환급 (종료 시점 잔여자산 청산세 차이 포함)"
-        />
-        <KpiCard
-          label="월 인출 가능액(실질)"
-          value={hasErrors ? null : formatKrw(maxWithdrawal)}
-          secondary={`종료 나이(${formatAge(profile.endAge)})까지 유지되는 최대 월액`}
-        />
-        <KpiCard
-          label="자산 고갈 나이"
-          value={hasErrors ? null : base.depletionAge === null ? '종료 나이까지 유지' : formatAge(base.depletionAge)}
-          secondary={`목표 월 ${formatKrw(options.targetMonthlyWithdrawalReal)}(실질) 인출 기준`}
-        />
+          <LedgerStrip
+            label="요약 원장"
+            items={[
+              {
+                label: '은퇴 시 세후 실질자산',
+                value: hasErrors ? null : formatKrw(base.atRetirement.afterTaxReal),
+                secondary: `명목 ${formatKrw(base.atRetirement.afterTax)}, ${formatAge(profile.retirementAge)} 기준`,
+              },
+              {
+                label: `평생 Tax-Alpha (${unit})`,
+                value: hasErrors ? null : formatKrw(taxAlphaLifetime),
+                secondary: `은퇴 시점 ${formatKrw(taxAlphaAtRet)}`,
+                hint: '전액 일반계좌 대비 줄어든 세금 + 환급 (종료 시점 잔여자산 청산세 차이 포함)',
+              },
+              {
+                label: '월 인출 가능액(실질)',
+                value: hasErrors ? null : formatKrw(maxWithdrawal),
+                secondary: `종료 나이(${formatAge(profile.endAge)})까지 유지되는 최대 월액`,
+              },
+              {
+                label: '자산 고갈 나이',
+                value: hasErrors ? null : base.depletionAge === null ? formatAge(profile.endAge) : formatAge(base.depletionAge),
+                valueSuffix: base.depletionAge === null ? '까지 유지' : undefined,
+                secondary: `목표 월 ${formatKrw(options.targetMonthlyWithdrawalReal)}(실질) 인출 기준`,
+              },
+            ]}
+          />
+
+          <ComparisonChart
+            base={base}
+            allTaxable={result.allTaxable}
+            noReinvest={result.noReinvest}
+            retirementAge={profile.retirementAge}
+            showReal={showReal}
+            empty={hasErrors}
+          />
+          <AccountAreaChart
+            result={base}
+            accounts={accounts}
+            retirementAge={profile.retirementAge}
+            showReal={showReal}
+            empty={hasErrors}
+          />
+
+          <WarningList warnings={warnings} />
+        </div>
       </div>
-
-      <ComparisonChart
-        base={base}
-        allTaxable={result.allTaxable}
-        noReinvest={result.noReinvest}
-        retirementAge={profile.retirementAge}
-        showReal={showReal}
-        empty={hasErrors}
-      />
-      <AccountAreaChart
-        result={base}
-        accounts={accounts}
-        retirementAge={profile.retirementAge}
-        showReal={showReal}
-        empty={hasErrors}
-      />
-
-      <WarningList warnings={warnings} />
     </div>
   );
 }
