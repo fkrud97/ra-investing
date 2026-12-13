@@ -1,0 +1,775 @@
+[
+  {
+    "id": "tiger-us-nasdaq100",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "recordDayRule": "분기 마지막 월 아님: 1·4·7·10월 마지막 영업일(추정)",
+    "payDayRule": "기준일 +2영업일(미확인)",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://etfshopping.com/etf/133690/dividend",
+      "https://stockanalysis.com/quote/krx/133690/"
+    ],
+    "notes": "분기 확인. StockAnalysis 최근 분배락일 2026-04-29 -> 4월 말 기준일과 부합(1,4,7,10 추정). 개별 분기 금액 미확인; 최근 1년 937원, 2025 888원."
+  },
+  {
+    "id": "tiger-us-sp500",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "recordDayRule": "1·4·7·10월 마지막 영업일",
+    "payDayRule": "기준일 +2영업일 (7/31 기준 -> 8/4 지급 보도)",
+    "recentDistributions": [
+      {
+        "recordDate": "2026-07-31",
+        "amountPerShare": 66,
+        "currency": "KRW"
+      }
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://etfshopping.com/etf/360750/dividend",
+      "https://bullstory.io/blog/tiger-sp-500-배당금-완전-정리-지급일배당률세금tr-비교-2026"
+    ],
+    "notes": "최근 기준일 2026-07-31, 지급 2026-08-04, 66원 (etfshopping 스니펫). 1,4,7,10 월말 패턴은 2차 출처 기반. 2025 합계 243원."
+  },
+  {
+    "id": "kodex-us-sp500",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "recordDayRule": "1·4·7·10월 마지막 영업일",
+    "payDayRule": "기준일 +2영업일 (7/31 -> 8/4)",
+    "recentDistributions": [
+      {
+        "recordDate": "2026-07-31",
+        "amountPerShare": 132,
+        "currency": "KRW"
+      }
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://etfshopping.com/etf/379800/dividend",
+      "https://ca.investing.com/etfs/379800-dividends"
+    ],
+    "notes": "최근 기준일 2026-07-31, 지급 2026-08-04, 132원 (etfshopping, investing.com 일치). TR형이 분기 분배형으로 전환된 상품이라 과거 금액은 이전 재투자분 지급 포함 가능."
+  },
+  {
+    "id": "tiger-us-dividend-dowjones",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "매월 마지막 영업일 또는 매월 15일 (미확인; 같은 TIGER 계열 458750은 2024-08부터 매월 15일로 변경됨)",
+    "payDayRule": "기준일 +2~4영업일(미확인)",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://etfshopping.com/etf/458730/dividend"
+    ],
+    "notes": "월배당 확인(etfshopping). 기준일 규칙(월말 vs 15일)과 최근 금액 스니펫에서 확인 불가. 2025 합계 430원 문구는 다른 상품 페이지와 동일해 오류 가능."
+  },
+  {
+    "id": "sol-us-dividend-dowjones",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "월초 분배(신한 설명: '월초 분배'); 정확한 기준일 규칙 미확인",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://etfshopping.com/etf/446720/dividend",
+      "https://www.funetf.co.kr/product/etf/view/KR7446720005"
+    ],
+    "notes": "월배당. 2호(493420)는 월중순 지급이라 다름. 1주당 최근 1년 합계 406원(2025년 402원)만 확인. 월별 기준일 미확인."
+  },
+  {
+    "id": "tiger-us-phil-semicon",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "recordDayRule": "미확인(TIGER 분기형 관행상 1·4·7·10월 말 추정)",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "검색하지 않음/미확인."
+  },
+  {
+    "id": "kodex-200",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "recordDayRule": "미확인(분기, 월말 추정)",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://etfshopping.com/etf/069500/dividend"
+    ],
+    "notes": "분기 분배 확인(etfshopping), 2025 합계 855원. 기준일 월은 스니펫에서 확인 못함."
+  },
+  {
+    "id": "rise-large-high-div10-tr",
+    "distributionMonths": [],
+    "recordDayRule": "분배 없음(재투자) - 미확인",
+    "payDayRule": "",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "distributionFreq none 입력값 그대로; 별도 확인 안 함."
+  },
+  {
+    "id": "sol-korea-high-div",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "미확인",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사."
+  },
+  {
+    "id": "kodex-us-div-covered-call-active",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "매월 15일(월중배당; 휴일이면 직전 영업일 추정)",
+    "payDayRule": "미확인(삼성 공지 표에 있으나 스니펫에 없음)",
+    "recentDistributions": [
+      {
+        "recordDate": "2026-10-15",
+        "amountPerShare": 94,
+        "currency": "KRW"
+      },
+      {
+        "recordDate": "2026-09-15",
+        "amountPerShare": 96,
+        "currency": "KRW"
+      }
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=80913",
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=80195",
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=79533"
+    ],
+    "notes": "삼성 월중배당 공지 대상으로 확인. 금액 2026-11 92원, 10월 94원, 9월 96원, 6월 101원 (기준일은 월중 15일 규칙으로 도출; 11월은 15일이 일요일이라 날짜 제외)."
+  },
+  {
+    "id": "kodex-200-target-weekly-cc",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "매월 15일(월중배당)",
+    "payDayRule": "미확인",
+    "recentDistributions": [
+      {
+        "recordDate": "2026-12-15",
+        "amountPerShare": 312,
+        "currency": "KRW"
+      }
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=81333"
+    ],
+    "notes": "삼성 월중배당 공지(4~12월)에 포함. 12월 312원(공지 12/11 -> 기준일 12/15 추정), 11월 266원, 10월 281원, 7월 323원, 5월 348원. 월별 변동 큼."
+  },
+  {
+    "id": "kodex-fin-high-div-top10-target-weekly-cc",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "미확인(월중 15일 vs 월말)",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사."
+  },
+  {
+    "id": "kodex-200-ust-mixed50",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "recordDayRule": "미확인",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사."
+  },
+  {
+    "id": "ace-us-sp500-ust-mixed50-active",
+    "distributionMonths": [
+      12
+    ],
+    "recordDayRule": "연 1회, 12월(추정)",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://etfshopping.com/etf/438080/dividend"
+    ],
+    "notes": "연배당 및 분배율 2.45% 확인. 기준일/금액 미확인."
+  },
+  {
+    "id": "ace-us-nasdaq100-ust-mixed50-active",
+    "distributionMonths": [
+      12
+    ],
+    "recordDayRule": "연 1회, 12월(추정)",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://etfshopping.com/etf/438100/dividend"
+    ],
+    "notes": "연배당 분류 확인(etfshopping). 기준일 미확인."
+  },
+  {
+    "id": "tiger-us-tech-top10-bond-mixed",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "미확인",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사."
+  },
+  {
+    "id": "tiger-us-sp500-ust-mixed50",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "미확인",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사."
+  },
+  {
+    "id": "kodex-samsung-skhynix-bond-mixed50",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "매월 15일(월중배당)",
+    "payDayRule": "미확인",
+    "recentDistributions": [
+      {
+        "recordDate": "2026-12-15",
+        "amountPerShare": 135,
+        "currency": "KRW"
+      }
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=81333"
+    ],
+    "notes": "삼성 12월 월중배당 공지에 포함(135원, 분배율 1.09%). 기준일 12/15는 월중배당 규칙으로 추정."
+  },
+  {
+    "id": "rise-samsung-skhynix-bond-mixed50",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "미확인",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사."
+  },
+  {
+    "id": "kodex-samsung-bond-mixed",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "매월 15일(월중배당)",
+    "payDayRule": "미확인",
+    "recentDistributions": [
+      {
+        "recordDate": "2026-12-15",
+        "amountPerShare": 118,
+        "currency": "KRW"
+      }
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=81333"
+    ],
+    "notes": "삼성 월중배당 공지 대상. 12월 118원(0.74%), 11월 90원(0.56%)."
+  },
+  {
+    "id": "kodex-aggregate-bond-aa-active",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "recordDayRule": "미확인",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사. 삼성 채권형은 분기 말 배당일 가능성."
+  },
+  {
+    "id": "ace-us-30y-ust-active-h",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "미확인",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사."
+  },
+  {
+    "id": "tiger-short-msb",
+    "distributionMonths": [],
+    "recordDayRule": "분배 없음(재투자) - 미확인",
+    "payDayRule": "",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "distributionFreq none 입력값 그대로; 별도 확인 안 함."
+  },
+  {
+    "id": "kodex-short-bond-plus",
+    "distributionMonths": [],
+    "recordDayRule": "분배 없음(재투자) - 미확인",
+    "payDayRule": "",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "distributionFreq none 입력값 그대로; 별도 확인 안 함."
+  },
+  {
+    "id": "kodex-cd-rate-active",
+    "distributionMonths": [],
+    "recordDayRule": "분배 없음(재투자) - 미확인",
+    "payDayRule": "",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "distributionFreq none 입력값 그대로; 별도 확인 안 함."
+  },
+  {
+    "id": "kodex-kofr-rate-active",
+    "distributionMonths": [],
+    "recordDayRule": "분배 없음(재투자) - 미확인",
+    "payDayRule": "",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "distributionFreq none 입력값 그대로; 별도 확인 안 함."
+  },
+  {
+    "id": "kodex-money-market-active",
+    "distributionMonths": [],
+    "recordDayRule": "분배 없음(재투자) - 미확인",
+    "payDayRule": "",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "distributionFreq none 입력값 그대로; 별도 확인 안 함."
+  },
+  {
+    "id": "tiger-money-market-active",
+    "distributionMonths": [],
+    "recordDayRule": "분배 없음(재투자) - 미확인",
+    "payDayRule": "",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "distributionFreq none 입력값 그대로; 별도 확인 안 함."
+  },
+  {
+    "id": "kodex-tdf2050-active",
+    "distributionMonths": [],
+    "recordDayRule": "분배 없음(재투자) - 미확인",
+    "payDayRule": "",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "distributionFreq none 입력값 그대로; 별도 확인 안 함."
+  },
+  {
+    "id": "voo",
+    "distributionMonths": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "recordDayRule": "분기 말월 말경 ex-date (3/27, 6/26, 9/28, 12/21 예정)",
+    "payDayRule": "ex-date +2일 (6/26->6/30, 9/28->9/30)",
+    "recentDistributions": [
+      {
+        "recordDate": "2026-09-28",
+        "amountPerShare": 1.8226,
+        "currency": "USD"
+      },
+      {
+        "recordDate": "2026-06-26",
+        "amountPerShare": 1.9622,
+        "currency": "USD"
+      }
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://topdividendetfs.com/voo-etf-dividend-dates-2026",
+      "https://www.dividendvision.com/dividends/voo-dividend-calendar"
+    ],
+    "notes": "recordDate 필드는 ex-date. 서드파티 집계 기준, Vanguard 원문 미확인. Q4 ex 12/21 지급 12/23 예정."
+  },
+  {
+    "id": "qqq",
+    "distributionMonths": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "recordDayRule": "분기 말월 ex-date (통상 셋째 월요일 전후)",
+    "payDayRule": "ex-date +약 4영업일",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사; 일반 지식 기반 추정."
+  },
+  {
+    "id": "schd",
+    "distributionMonths": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "recordDayRule": "분기 말월 넷째 주 수요일경 ex-date (3/25, 6/24, 9/23, 12/9~10)",
+    "payDayRule": "ex-date +3영업일 (3/25->3/30, 6/24->6/29)",
+    "recentDistributions": [
+      {
+        "recordDate": "2026-09-23",
+        "amountPerShare": 0.2665,
+        "currency": "USD"
+      },
+      {
+        "recordDate": "2026-06-24",
+        "amountPerShare": 0.2525,
+        "currency": "USD"
+      },
+      {
+        "recordDate": "2026-03-25",
+        "amountPerShare": 0.2569,
+        "currency": "USD"
+      }
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://topdividendetfs.com/schd-etf-2026-dividend-dates",
+      "https://stockanalysis.com/etf/schd/dividend"
+    ],
+    "notes": "recordDate 필드는 ex-date. Q3 금액 0.2665 vs 0.27 출처 불일치; Q4 ex-date 12/9 vs 12/10 불일치."
+  },
+  {
+    "id": "jepi",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "매월 첫 영업일 ex-date",
+    "payDayRule": "ex-date +약 4~6일 (12/1 ex -> 12/7 지급, JPM 2026 캘린더 월간 펀드 공통)",
+    "recentDistributions": [
+      {
+        "recordDate": "2026-11-02",
+        "amountPerShare": 0.34683,
+        "currency": "USD"
+      },
+      {
+        "recordDate": "2026-10-01",
+        "amountPerShare": 0.34134,
+        "currency": "USD"
+      },
+      {
+        "recordDate": "2026-09-01",
+        "amountPerShare": 0.37142,
+        "currency": "USD"
+      }
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://snowball-analytics.com/public/asset/JEPI.US.USD/dividend-history",
+      "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/ca/en/supplemental/jpmorgan-exchange-traded-fund-trust-dividend-calendar-for-2026.pdf"
+    ],
+    "notes": "recordDate 필드는 ex-date. 12/1 금액 0.3706은 추정치. JPM 캘린더가 JEPI를 명시했는지는 스니펫 미확인."
+  },
+  {
+    "id": "tlt",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "매월 첫 영업일 ex-date",
+    "payDayRule": "ex-date +약 4영업일",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사; 일반 지식 기반 추정."
+  },
+  {
+    "id": "sgov",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "recordDayRule": "매월 첫 영업일 ex-date",
+    "payDayRule": "ex-date +약 4영업일",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사; 일반 지식 기반 추정."
+  },
+  {
+    "id": "soxl",
+    "distributionMonths": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "recordDayRule": "분기 말월 ex-date (추정)",
+    "payDayRule": "미확인",
+    "recentDistributions": [],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [],
+    "notes": "미조사; Direxion 분기 분배 추정."
+  }
+]
