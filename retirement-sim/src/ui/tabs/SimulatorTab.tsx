@@ -68,7 +68,7 @@ export function SimulatorTab() {
           label={`평생 Tax-Alpha (${unit})`}
           value={hasErrors ? null : formatKrw(taxAlphaLifetime)}
           secondary={`은퇴 시점 ${formatKrw(taxAlphaAtRet)}`}
-          hint="전액 일반계좌 대비 줄어든 세금 + 환급"
+          hint="전액 일반계좌 대비 줄어든 세금 + 환급 (종료 시점 잔여자산 청산세 차이 포함)"
         />
         <KpiCard
           label="월 인출 가능액(실질)"

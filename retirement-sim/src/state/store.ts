@@ -37,6 +37,23 @@ export interface SimState {
 const upsertById = <T extends { id: string }>(list: T[], item: T): T[] =>
   list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
 
+/**
+ * Remove an account and every reference to it so validation never reports UNKNOWN_REF afterwards.
+ * Refund target -> undefined (the engine then uses the first pension account). ISA maturity target -> the first
+ * remaining account of the kind the maturity action expects (pension_savings / taxable_kr), else undefined.
+ */
+function removeAccountRefs(s: Scenario, id: string): Scenario {
+  const rest = s.accounts.filter((a) => a.id !== id);
+  const accounts = rest.map((a) => {
+    if (a.isaMaturityTargetId !== id) return a;
+    const kind = (a.isaMaturityAction ?? 'toTaxable') === 'toPension' ? 'pension_savings' : 'taxable_kr';
+    const next = rest.find((x) => x.kind === kind && x.id !== a.id);
+    return { ...a, isaMaturityTargetId: next?.id };
+  });
+  const options = s.options.refundTargetAccountId === id ? { ...s.options, refundTargetAccountId: undefined } : s.options;
+  return { ...s, accounts, options };
+}
+
 export const useSimStore = create<SimState>()((set) => {
   const patch = (f: (s: Scenario) => Scenario) => set((st) => ({ scenario: f(st.scenario) }));
   const storage = getStorage();
@@ -46,7 +63,7 @@ export const useSimStore = create<SimState>()((set) => {
     setProfile: (p) => patch((s) => ({ ...s, profile: { ...s.profile, ...p } })),
     setOptions: (o) => patch((s) => ({ ...s, options: { ...s.options, ...o } })),
     upsertAccount: (a) => patch((s) => ({ ...s, accounts: upsertById(s.accounts, a) })),
-    removeAccount: (id) => patch((s) => ({ ...s, accounts: s.accounts.filter((a) => a.id !== id) })),
+    removeAccount: (id) => patch((s) => removeAccountRefs(s, id)),
     setRegulationId: (id) => patch((s) => ({ ...s, regulationId: id })),
     upsertCustomRegulation: (r) =>
       patch((s) => ({ ...s, customRegulations: upsertById(s.customRegulations, r) })),
@@ -114,6 +131,20 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flushPendingSave();
   });
+}
+
+/** Effective ETF map and regulation only — for tabs that do not need the simulation (no compareScenarios). */
+export function useEtfContext(): { etfs: Map<string, Etf>; regulation: RegulationConfig } {
+  const regulationId = useSimStore((s) => s.scenario.regulationId);
+  const customRegulations = useSimStore((s) => s.scenario.customRegulations);
+  const customEtfs = useSimStore((s) => s.scenario.customEtfs);
+  const etfOverrides = useSimStore((s) => s.scenario.etfOverrides);
+  const etfs = useMemo(
+    () => buildEtfMap(ETF_PRESETS, { customEtfs, etfOverrides }),
+    [customEtfs, etfOverrides],
+  );
+  const regulation = useMemo(() => getRegulation(regulationId, customRegulations), [regulationId, customRegulations]);
+  return useMemo(() => ({ etfs, regulation }), [etfs, regulation]);
 }
 
 export function useSimulation() {

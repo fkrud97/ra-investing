@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import type { AccountKind } from '../../engine';
 import { KIND_LABELS, KIND_ORDER, makeAccount } from '../../lib/accountDefaults';
-import { useSimStore, useSimulation } from '../../state/store';
+import { useEtfContext, useSimStore } from '../../state/store';
 import { AccountCard } from '../components/AccountCard';
 
 export function AccountsTab() {
   const scenario = useSimStore((s) => s.scenario);
-  const { etfs, regulation } = useSimulation();
+  const { etfs, regulation } = useEtfContext();
   const [kind, setKind] = useState<AccountKind>('taxable_kr');
 
   const add = () => {
@@ -26,11 +26,10 @@ export function AccountsTab() {
         ? `“${acc.label}” 계좌는 ${[
             refundRef ? '세액공제 환급 재투자 대상' : null,
             isaRefs.length > 0 ? `ISA 만기 이전 대상(${isaRefs.map((a) => a.label).join(', ')})` : null,
-          ].filter(Boolean).join(', ')}으로 지정되어 있습니다. 삭제하면 해당 지정이 해제됩니다. 삭제할까요?`
+          ].filter(Boolean).join(', ')}으로 지정되어 있습니다. 삭제하면 해당 지정이 해제됩니다(같은 종류의 다른 계좌가 있으면 그 계좌로 변경). 삭제할까요?`
         : `“${acc.label}” 계좌를 삭제할까요?`;
     if (!window.confirm(message)) return;
-    if (refundRef) s.setOptions({ refundTargetAccountId: undefined });
-    for (const a of isaRefs) s.upsertAccount({ ...a, isaMaturityTargetId: undefined });
+    // removeAccount also clears/redirects every reference to the account.
     s.removeAccount(id);
   };
 

@@ -26,6 +26,7 @@ describe('WithdrawalTab', () => {
     render(<WithdrawalTab />);
     expect(screen.getByText('고갈 나이')).toBeInTheDocument();
     expect(screen.getByText('평균 실효세율')).toBeInTheDocument();
+    expect(screen.getByText('총 인출세금(명목)')).toBeInTheDocument();
     expect(screen.getByText(/세액공제 안 받은 원금/)).toBeInTheDocument();
     expect(screen.getByRole('table')).toBeInTheDocument();
   });

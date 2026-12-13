@@ -3,7 +3,7 @@ import { ETF_PRESETS } from '../../data/presets';
 import { effectiveClass, type Etf } from '../../engine';
 import { EtfSchema } from '../../engine/schema';
 import { formatPct } from '../../lib/format';
-import { useSimStore, useSimulation } from '../../state/store';
+import { useEtfContext, useSimStore } from '../../state/store';
 import { NumberField } from '../components/NumberField';
 import { hostOf, safeHref } from '../../lib/links';
 
@@ -174,7 +174,7 @@ export function EtfPresetsTab() {
   const upsertEtf = useSimStore((s) => s.upsertEtf);
   const resetEtf = useSimStore((s) => s.resetEtf);
   const scenario = useSimStore((s) => s.scenario);
-  const { etfs, regulation } = useSimulation();
+  const { etfs, regulation } = useEtfContext();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [editing, setEditing] = useState<{ etf: Etf; isNew: boolean } | null>(null);

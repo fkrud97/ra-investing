@@ -29,6 +29,7 @@ describe('App shell', () => {
     render(<App />);
     expect(screen.getByText('은퇴 시 세후 실질자산')).toBeInTheDocument();
     expect(screen.getAllByText(/Tax-Alpha/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/종료 시점 잔여자산 청산세 차이 포함/)).toBeInTheDocument();
     expect(screen.getByText('월 인출 가능액(실질)')).toBeInTheDocument();
     expect(screen.getByText('자산 고갈 나이')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: '인출 계획' })).toBeInTheDocument();
@@ -88,6 +89,18 @@ describe('App shell', () => {
       fireEvent.change(input, { target: { files: [file] } });
     });
     expect(await screen.findByText(/가져오기 실패/)).toBeInTheDocument();
+    expect(useSimStore.getState().scenario).toBe(before);
+  });
+
+  it('rejects importing an out-of-range scenario (endAge 1e7) and keeps the state', async () => {
+    render(<App />);
+    const before = useSimStore.getState().scenario;
+    const huge = { ...before, profile: { ...before.profile, endAge: 1e7 } };
+    const file = new File([JSON.stringify(huge)], 'huge.json', { type: 'application/json' });
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText('시나리오 가져오기'), { target: { files: [file] } });
+    });
+    expect(await screen.findByText(/profile\.endAge/)).toBeInTheDocument();
     expect(useSimStore.getState().scenario).toBe(before);
   });
 

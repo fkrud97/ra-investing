@@ -97,7 +97,7 @@ export function WithdrawalTab() {
           label="고갈 나이"
           value={depletion === null ? '고갈 없음' : `${Number.isInteger(depletion) ? depletion : depletion.toFixed(1)}세`}
         />
-        <KpiCard label="총 인출세금" value={formatKrw(kpi.tax)} />
+        <KpiCard label="총 인출세금(명목)" value={formatKrw(kpi.tax)} />
         <KpiCard label="평균 실효세율" value={kpi.rate === null ? null : formatPct(kpi.rate)} secondary="Σ세금 / Σ총인출" />
       </div>
 

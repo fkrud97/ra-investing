@@ -4,7 +4,7 @@ import { distributionCalendar, type AccountKind, type Etf } from '../../engine';
 import { formatKrw, formatWon } from '../../lib/format';
 import { hostOf, safeHref } from '../../lib/links';
 import { KIND_LABELS, KIND_ORDER } from '../../lib/accountDefaults';
-import { useSimulation, useSimStore } from '../../state/store';
+import { useEtfContext, useSimStore } from '../../state/store';
 import { axisTick, chartMargin, ink, seriesColor } from '../chartTheme';
 import { ChartCard, tableClass, tdClass, thClass, type LegendItem } from '../components/ChartCard';
 import { NumberField } from '../components/NumberField';
@@ -81,7 +81,7 @@ function CalendarGrid({ etfs }: { etfs: Etf[] }) {
 
 export function DividendCalendarTab() {
   const scenario = useSimStore((s) => s.scenario);
-  const { etfs } = useSimulation();
+  const { etfs } = useEtfContext();
   const rows = useMemo(
     () => [...etfs.values()].filter((e) => e.distributionFreq !== 'none' && !e.isTR),
     [etfs],

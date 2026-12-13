@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ETF_PRESETS } from '../../data/presets';
 import { defaultScenario } from '../../data/defaultScenario';
+import { getRegulation } from '../../config/regulation';
+import { buildEtfMap, validateScenario, type Scenario } from '../../engine';
 import { useSimStore } from '../store';
+
+const compareErrors = (s: Scenario) =>
+  validateScenario(s, buildEtfMap(ETF_PRESETS, s), getRegulation(s.regulationId, s.customRegulations)).errors
+    .filter((e) => e.code === 'UNKNOWN_REF');
 
 describe('store', () => {
   beforeEach(() => useSimStore.getState().resetToDefault());
@@ -34,5 +40,23 @@ describe('store', () => {
     expect(useSimStore.getState().scenario.accounts.find((x) => x.id === a.id)).toBeUndefined();
     useSimStore.getState().setRegulationId('irp-relaxed-hypothetical');
     expect(useSimStore.getState().scenario.regulationId).toBe('irp-relaxed-hypothetical');
+  });
+  it('removeAccount clears references: refund target -> engine default, ISA target -> next matching account', () => {
+    const st = useSimStore.getState();
+    st.upsertAccount({ id: 'ps2', kind: 'pension_savings', label: 'ps2', initialBalance: 0, monthlyContribution: 0, holdings: [] });
+    useSimStore.getState().removeAccount('pension-savings');
+    const s = useSimStore.getState().scenario;
+    expect(s.options.refundTargetAccountId).toBeUndefined();
+    expect(s.accounts.find((a) => a.id === 'isa')!.isaMaturityTargetId).toBe('ps2');
+    useSimStore.getState().removeAccount('ps2');
+    const s2 = useSimStore.getState().scenario;
+    expect(s2.accounts.find((a) => a.id === 'isa')!.isaMaturityTargetId).toBeUndefined();
+    expect(compareErrors(s2)).toEqual([]);
+  });
+  it('removeAccount keeps references to other accounts', () => {
+    useSimStore.getState().removeAccount('taxable-kr');
+    const s = useSimStore.getState().scenario;
+    expect(s.options.refundTargetAccountId).toBe('pension-savings');
+    expect(s.accounts.find((a) => a.id === 'isa')!.isaMaturityTargetId).toBe('pension-savings');
   });
 });
