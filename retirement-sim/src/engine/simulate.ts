@@ -1,6 +1,7 @@
 import { TAX } from '../config/taxRules';
 import { getRegulation } from '../config/regulation';
 import { validateAllocation } from './accountRules';
+import { INPUT_BOUNDS as B, inRange, isAmount, type Range } from './bounds';
 import { allocateContribution, forceRebalance, growAndDistribute, type MonthCtx } from './accumulate';
 import {
   applyRefund, contributionLimits, harvestUsGains, recordContribution, settleIsa, transferIn, usYearEndTax,
@@ -13,15 +14,12 @@ import type {
   Account, Etf, RegulationConfig, Scenario, SimulationResult, Warning, WithdrawalRow, YearSummary,
 } from './types';
 
-const MIN_PENSION_START_AGE = 55;
-const DEFAULT_ISA_CYCLE_YEARS = 3;
-const FIN_INCOME_THRESHOLD = 20_000_000;
 /** Shortfall below 1 won is treated as float noise, not depletion. */
 const SHORTFALL_TOLERANCE = 1;
 const SOLVER_STEP = 10_000;
 
 /** Presets, then customEtfs (add or replace by id), then etfOverrides merged onto existing ids. */
-export function buildEtfMap(presets: Etf[], scenario: Scenario): Map<string, Etf> {
+export function buildEtfMap(presets: Etf[], scenario: Pick<Scenario, 'customEtfs' | 'etfOverrides'>): Map<string, Etf> {
   const map = new Map<string, Etf>();
   for (const e of presets) map.set(e.id, e);
   for (const e of scenario.customEtfs) map.set(e.id, e);
@@ -32,9 +30,72 @@ export function buildEtfMap(presets: Etf[], scenario: Scenario): Map<string, Etf
   return map;
 }
 
+/** Range/finiteness checks; anything out of range would make the month loop meaningless or unbounded. */
+function boundsErrors(s: Scenario, etfs: Map<string, Etf>, reg: RegulationConfig): Warning[] {
+  const errors: Warning[] = [];
+  const bad = (field: string, accountId?: string): void => {
+    errors.push({
+      code: 'OUT_OF_RANGE', ...(accountId ? { accountId } : {}),
+      message: `입력값이 허용 범위를 벗어났습니다: ${field}`,
+    });
+  };
+  const range = (v: number | undefined, r: Range, field: string, accountId?: string): void => {
+    if (v !== undefined && !inRange(v, r)) bad(`${field} (${r.min}~${r.max})`, accountId);
+  };
+  const amt = (v: number | undefined, field: string, accountId?: string): void => {
+    if (v !== undefined && !isAmount(v)) bad(`${field} (0 이상)`, accountId);
+  };
+  const p = s.profile;
+  range(p.currentAge, B.age, '현재 나이');
+  range(p.retirementAge, B.age, '은퇴 나이');
+  range(p.pensionStartAge, B.age, '연금 개시 나이');
+  range(p.endAge, B.age, '종료 나이');
+  amt(p.annualSalary, '연봉');
+  range(p.salaryGrowth, B.rate, '연봉 상승률');
+  range(p.inflation, B.rate, '물가상승률');
+  range(p.contributionGrowth, B.rate, '납입액 증가율');
+  amt(p.otherMonthlyIncomeReal, '기타 월소득');
+  if (!Number.isInteger(p.startYear)) bad('시작 연도 (정수)');
+  range(p.startYear, B.startYear, '시작 연도');
+  if (!Number.isInteger(p.startMonth)) bad('시작 월 (정수)');
+  range(p.startMonth, B.startMonth, '시작 월');
+  const o = s.options;
+  range(o.retirementIncomeTaxRate, B.fraction, '퇴직소득세 실효세율');
+  amt(o.targetMonthlyWithdrawalReal, '목표 월 인출액');
+  range(reg.riskCap, B.fraction, '위험자산 한도');
+  range(reg.safeMixEquityCap, B.fraction, '안전자산 주식비중 한도');
+  for (const a of s.accounts) {
+    amt(a.initialBalance, `${a.label} 초기 잔액`, a.id);
+    amt(a.initialCostBasis, `${a.label} 취득원가`, a.id);
+    amt(a.monthlyContribution, `${a.label} 월 납입액`, a.id);
+    amt(a.initialBucket1, `${a.label} 과세제외 원금`, a.id);
+    amt(a.initialBucket2, `${a.label} 이연퇴직소득`, a.id);
+    range(a.employerContributionRate, B.fraction, `${a.label} 회사 부담률`, a.id);
+    range(a.isaCycleYears, B.isaCycleYears, `${a.label} ISA 만기 주기(년)`, a.id);
+    range(a.isaElapsedMonths, B.isaElapsedMonths, `${a.label} ISA 경과 개월`, a.id);
+    range(a.pensionYearOffset, B.pensionYearOffset, `${a.label} 연금수령연차 오프셋`, a.id);
+    if (a.initialIsaTaxableIncome !== undefined && !Number.isFinite(a.initialIsaTaxableIncome)) {
+      bad(`${a.label} ISA 과세소득`, a.id);
+    }
+    for (const h of a.holdings) range(h.weight, B.fraction, `${a.label} ${h.etfId} 비중`, a.id);
+  }
+  for (const e of etfs.values()) {
+    range(e.expectedReturn, B.rate, `${e.name} 기대수익률`);
+    range(e.expectedYield, B.fraction, `${e.name} 분배율`);
+    range(e.totalFee, B.fraction, `${e.name} 총보수`);
+    range(e.equityRatio, B.fraction, `${e.name} 주식비중`);
+    range(e.taxableGainRatio, B.fraction, `${e.name} 과세대상 비율`);
+    range(e.taxFreeRatio, B.fraction, `${e.name} 비과세 비율`);
+  }
+  return errors;
+}
+
 export function validateScenario(
   s: Scenario, etfs: Map<string, Etf>, reg: RegulationConfig,
 ): { errors: Warning[]; warnings: Warning[] } {
+  const bounds = boundsErrors(s, etfs, reg);
+  // Out-of-range input: report only that (further checks could be meaningless, e.g. NaN ages).
+  if (bounds.length > 0) return { errors: bounds, warnings: [] };
   const errors: Warning[] = [];
   const warnings: Warning[] = [];
   const p = s.profile;
@@ -47,8 +108,8 @@ export function validateScenario(
       message: '나이 순서가 올바르지 않습니다: 현재 나이 ≤ 은퇴 나이 < 종료 나이여야 합니다.',
     });
   }
-  if (p.pensionStartAge < MIN_PENSION_START_AGE) {
-    errors.push({ code: 'PENSION_AGE', message: `연금 개시 나이는 ${MIN_PENSION_START_AGE}세 이상이어야 합니다.` });
+  if (p.pensionStartAge < TAX.minPensionStartAge.value) {
+    errors.push({ code: 'PENSION_AGE', message: `연금 개시 나이는 ${TAX.minPensionStartAge.value}세 이상이어야 합니다.` });
   }
   const ids = new Set(s.accounts.map((a) => a.id));
   const o = s.options;
@@ -60,6 +121,18 @@ export function validateScenario(
       errors.push({
         code: 'UNKNOWN_REF', accountId: a.id,
         message: `${a.label}: ISA 만기 이전 대상 계좌(${a.isaMaturityTargetId})가 없습니다.`,
+      });
+    }
+    const target = a.kind === 'isa' ? s.accounts.find((x) => x.id === a.isaMaturityTargetId && x.id !== a.id) : undefined;
+    if (target && a.isaMaturityAction === 'toPension' && !isPensionKind(target.kind)) {
+      errors.push({
+        code: 'INVALID_ISA_TARGET', accountId: a.id,
+        message: `${a.label}: 연금 전환 대상(${target.label})이 연금계좌(연금저축·IRP/DC)가 아닙니다.`,
+      });
+    } else if (target && a.isaMaturityAction !== 'toPension' && isPensionKind(target.kind)) {
+      warnings.push({
+        code: 'INVALID_ISA_TARGET', accountId: a.id,
+        message: `${a.label}: 만기 처리 방식이 '연금 전환'이 아니어서 ${target.label}(으)로의 이전은 전환 세액공제 없이 과세제외 원금으로 처리됩니다.`,
       });
     }
     warnings.push(...validateAllocation(a, etfs, reg).issues);
@@ -89,9 +162,9 @@ function emptyResult(errors: Warning[], warnings: Warning[]): SimulationResult {
   };
 }
 
+/** Only an explicit 'toPension' action into a pension account is an ISA conversion (validated above). */
 function isaCountsAsConversion(a: Account, target: Account): boolean {
-  if (a.isaMaturityAction) return a.isaMaturityAction === 'toPension';
-  return isPensionKind(target.kind);
+  return a.isaMaturityAction === 'toPension' && isPensionKind(target.kind);
 }
 
 const receivesEmployer = (a: Account): boolean =>
@@ -125,12 +198,14 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
 
   let states: AccountState[] = accounts.map((a) => initAccountState(a, etfs));
 
-  const liquidationTotal = (age: number): { value: number; afterTax: number } => {
+  /** `monthsDone`: months completed so far (ISA holding period = monthsDone − isaStartMonth). */
+  const liquidationTotal = (age: number, monthsDone: number): { value: number; afterTax: number } => {
     let value = 0, afterTax = 0;
     for (let i = 0; i < states.length; i++) {
       value += accountValue(states[i]);
       afterTax += liquidationValue(states[i], {
         age, pensionStartAge: p.pensionStartAge, options, isaType: accounts[i].isaType,
+        isaElapsedMonths: monthsDone - states[i].isaStartMonth,
       });
     }
     return { value, afterTax };
@@ -151,10 +226,15 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
   let yHadAccumulation = false;
   let yContrib = 0, yEmployer = 0, yDistGross = 0, yTax = 0, yRefund = 0, yWithdrawNet = 0, yFinIncome = 0;
 
-  /** Settle an ISA and move its proceeds to the configured target (or keep them as ISA cash). */
-  const matureIsa = (i: number, ctx: MonthCtx): void => {
+  /**
+   * Settle an ISA and move its proceeds to the configured target (or keep them as ISA cash).
+   * `elapsed` = months held in this cycle. Below the 3-year minimum (forced settlement at retirement) it is a
+   * 중도해지 (R13): 15.4% tax, and money moved to a pension account is uncredited principal (bucket1), not a conversion.
+   */
+  const matureIsa = (i: number, ctx: MonthCtx, elapsed: number): void => {
     const a = accounts[i];
-    const r = settleIsa(states[i], a, ctx);
+    const early = elapsed < TAX.isaMinHoldingMonths.value;
+    const r = settleIsa(states[i], a, ctx, { early });
     yTax += r.tax;
     cumulativeTax += r.tax;
     const ti = a.isaMaturityTargetId === undefined ? -1 : accounts.findIndex((x) => x.id === a.isaMaturityTargetId);
@@ -171,8 +251,11 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
     }
     states[i] = r.s;
     if (r.proceeds > 0) {
+      const conversion = !early && isaCountsAsConversion(a, accounts[ti]);
       states[ti] = transferIn(states[ti], accounts[ti].holdings, r.proceeds, ctx, {
-        countsAsIsaConversion: isaCountsAsConversion(a, accounts[ti]),
+        countsAsIsaConversion: conversion,
+        // Non-conversion money into a pension account never earns a credit: tax-free principal (bucket1).
+        uncredited: !conversion && isPensionKind(accounts[ti].kind),
       });
     }
   };
@@ -192,7 +275,7 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
     const ctx: MonthCtx = { monthIndex: m, calendarYear, calendarMonth, age, etfs, reg, options };
 
     if (m === retM) {
-      const { value, afterTax } = liquidationTotal(age);
+      const { value, afterTax } = liquidationTotal(age, m);
       atRetirement = {
         value, afterTax, afterTaxReal: afterTax / priceIndexAt(m), cumulativeTax,
         liquidationTax: value - afterTax, cumulativeRefund,
@@ -233,7 +316,9 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
 
     if (m === retM) {
       for (let i = 0; i < accounts.length; i++) {
-        if (accounts[i].kind === 'isa' && (accountValue(states[i]) > 0 || states[i].isaTaxableIncome !== 0)) matureIsa(i, ctx);
+        if (accounts[i].kind === 'isa' && (accountValue(states[i]) > 0 || states[i].isaTaxableIncome !== 0)) {
+          matureIsa(i, ctx, m - states[i].isaStartMonth);
+        }
       }
     }
 
@@ -269,8 +354,10 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
 
     for (let i = 0; i < accounts.length; i++) {
       if (accounts[i].kind !== 'isa') continue;
-      const cycle = (accounts[i].isaCycleYears ?? DEFAULT_ISA_CYCLE_YEARS) * 12;
-      if (m - states[i].isaStartMonth + 1 >= cycle) matureIsa(i, ctx);
+      const years = accounts[i].isaCycleYears;
+      const cycle = years !== undefined ? years * 12 : TAX.isaMinHoldingMonths.value;
+      const elapsed = m - states[i].isaStartMonth + 1;
+      if (elapsed >= cycle) matureIsa(i, ctx, elapsed);
     }
 
     const isDecember = calendarMonth === 12;
@@ -288,22 +375,26 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
         yTax += r.tax;
         cumulativeTax += r.tax;
       }
-      // Pension tax credits need earned income: only years with an accumulation month get the regular credit.
-      // In later years personal contributions (e.g. reinvested refunds) are uncredited (-> bucket1); an ISA
-      // conversion (retirement-month settlement) still earns its credit. The call also resets yearly counters.
+      // Pension tax credits need earned income (R13): only years with an accumulation month get ANY credit,
+      // regular or ISA-conversion. In other years personal contributions (e.g. reinvested refunds) and matured ISA
+      // conversions still land in the pension account, but as uncredited principal (bucket1), with no refund.
+      // The call also resets the yearly counters.
       let credit;
       if (yHadAccumulation) {
         credit = yearEndTaxCredit(states, accounts, salary);
       } else {
-        const personal = states.map((st) => (isPensionKind(st.kind) ? st.personalContribThisYear : 0));
-        credit = yearEndTaxCredit(states.map((st) => ({ ...st, personalContribThisYear: 0 })), accounts, salary);
-        credit = { ...credit, states: credit.states.map((st, i) => ({ ...st, bucket1: st.bucket1 + personal[i] })) };
+        const uncredited = states.map((st) => (isPensionKind(st.kind)
+          ? st.personalContribThisYear + st.isaConversionThisYear : 0));
+        credit = yearEndTaxCredit(
+          states.map((st) => ({ ...st, personalContribThisYear: 0, isaConversionThisYear: 0 })), accounts, salary,
+        );
+        credit = { ...credit, states: credit.states.map((st, i) => ({ ...st, bucket1: st.bucket1 + uncredited[i] })) };
       }
       states = credit.states;
       yRefund += credit.refund;
       cumulativeRefund += credit.refund;
       if (options.reinvestTaxRefund) pendingRefund += credit.refund;
-      if (yFinIncome > FIN_INCOME_THRESHOLD) {
+      if (yFinIncome > TAX.financialIncomeThreshold.value) {
         warn([{
           code: 'FIN_INCOME_OVER_20M', year: calendarYear,
           message: `${calendarYear}년 금융소득(과세 분배·실현이익)이 2,000만 원을 넘어 종합과세 대상일 수 있습니다.`,
@@ -314,7 +405,7 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
     // Summaries describe the state at the END of month m (after its growth), so they are deflated by the price
     // index at m+1. atRetirement is the state at the START of retM (= end of retM-1) and uses priceIndexAt(retM).
     if (isDecember || m === totalMonths - 1) {
-      const { value, afterTax } = liquidationTotal(age);
+      const { value, afterTax } = liquidationTotal(age, m + 1);
       const byAccount: Record<string, number> = {};
       for (const st of states) byAccount[st.id] = accountValue(st);
       years.push({
@@ -326,7 +417,7 @@ export function simulate(s: Scenario, presets: Etf[]): SimulationResult {
     }
   }
 
-  const end = liquidationTotal(p.endAge);
+  const end = liquidationTotal(p.endAge, totalMonths);
   const depletion = withdrawals.find((w) => w.shortfall > SHORTFALL_TOLERANCE);
   return {
     years, withdrawals,

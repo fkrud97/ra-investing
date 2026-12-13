@@ -1,8 +1,15 @@
 import { z } from 'zod';
+import { INPUT_BOUNDS as B, type Range } from './bounds';
 import type { Scenario } from './types';
 
 const AccountKindSchema = z.enum(['taxable_kr', 'taxable_us', 'isa', 'pension_savings', 'dc_irp']);
 const num = z.number().finite();
+const ranged = (r: Range) => num.min(r.min).max(r.max);
+const age = ranged(B.age);
+const rate = ranged(B.rate);
+const fraction = ranged(B.fraction);
+const amount = num.min(0);
+const int = (r: Range) => z.number().int().min(r.min).max(r.max);
 
 export const EtfSchema = z.object({
   id: z.string().min(1),
@@ -11,15 +18,15 @@ export const EtfSchema = z.object({
   listing: z.enum(['KR', 'US']),
   category: z.enum(['국내주식', '국내상장해외주식', '커버드콜', '채권혼합', '채권', '금리형', 'TDF', '해외직투']),
   pensionClass: z.enum(['risky', 'safe', 'excluded']),
-  equityRatio: num,
-  taxableGainRatio: num,
+  equityRatio: fraction,
+  taxableGainRatio: fraction,
   allowedAccounts: z.array(AccountKindSchema),
   isTR: z.boolean(),
   distributionFreq: z.enum(['none', 'monthly', 'quarterly', 'semiannual', 'annual']),
-  taxFreeRatio: num,
-  expectedReturn: num,
-  expectedYield: num,
-  totalFee: num,
+  taxFreeRatio: fraction,
+  expectedReturn: rate,
+  expectedYield: fraction,
+  totalFee: fraction,
   isLeveraged: z.boolean(),
   derivativeRiskOver40: z.boolean(),
   isTDF: z.boolean(),
@@ -39,7 +46,7 @@ export const EtfSchema = z.object({
     .optional(),
 });
 
-const HoldingTargetSchema = z.object({ etfId: z.string(), weight: num });
+const HoldingTargetSchema = z.object({ etfId: z.string(), weight: fraction });
 
 const AccountSchema = z.object({
   id: z.string().min(1),
@@ -47,33 +54,33 @@ const AccountSchema = z.object({
   label: z.string(),
   subtype: z.enum(['DC', 'IRP']).optional(),
   isaType: z.enum(['general', 'seomin']).optional(),
-  initialBalance: num,
-  initialCostBasis: num.optional(),
-  monthlyContribution: num,
+  initialBalance: amount,
+  initialCostBasis: amount.optional(),
+  monthlyContribution: amount,
   holdings: z.array(HoldingTargetSchema),
-  employerContributionRate: num.optional(),
-  isaCycleYears: num.optional(),
+  employerContributionRate: fraction.optional(),
+  isaCycleYears: ranged(B.isaCycleYears).optional(),
   isaMaturityAction: z.enum(['toPension', 'toTaxable']).optional(),
   isaMaturityTargetId: z.string().optional(),
-  isaElapsedMonths: num.optional(),
+  isaElapsedMonths: ranged(B.isaElapsedMonths).optional(),
   initialIsaTaxableIncome: num.optional(),
-  initialBucket1: num.optional(),
-  initialBucket2: num.optional(),
-  pensionYearOffset: num.optional(),
+  initialBucket1: amount.optional(),
+  initialBucket2: amount.optional(),
+  pensionYearOffset: ranged(B.pensionYearOffset).optional(),
 });
 
 const ProfileSchema = z.object({
-  currentAge: num,
-  retirementAge: num,
-  pensionStartAge: num,
-  endAge: num,
-  annualSalary: num,
-  salaryGrowth: num,
-  inflation: num,
-  contributionGrowth: num,
-  otherMonthlyIncomeReal: num,
-  startYear: num,
-  startMonth: num,
+  currentAge: age,
+  retirementAge: age,
+  pensionStartAge: age,
+  endAge: age,
+  annualSalary: amount,
+  salaryGrowth: rate,
+  inflation: rate,
+  contributionGrowth: rate,
+  otherMonthlyIncomeReal: amount,
+  startYear: int(B.startYear),
+  startMonth: int(B.startMonth),
 });
 
 const OptionsSchema = z.object({
@@ -82,16 +89,16 @@ const OptionsSchema = z.object({
   refundTargetAccountId: z.string().optional(),
   harvestUsGainsAnnually: z.boolean(),
   lifeAnnuity: z.boolean(),
-  retirementIncomeTaxRate: num,
-  targetMonthlyWithdrawalReal: num,
+  retirementIncomeTaxRate: fraction,
+  targetMonthlyWithdrawalReal: amount,
   showReal: z.boolean(),
 });
 
 const RegulationConfigSchema = z.object({
   id: z.string().min(1),
   label: z.string(),
-  riskCap: num,
-  safeMixEquityCap: num,
+  riskCap: fraction,
+  safeMixEquityCap: fraction,
   tdfAsSafe: z.boolean(),
   overLimitPolicy: z.enum(['blockNewBuys', 'forceRebalance']),
   asOf: z.string(),

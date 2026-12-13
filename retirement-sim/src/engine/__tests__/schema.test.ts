@@ -45,3 +45,25 @@ describe('schema', () => {
     expect(EtfSchema.safeParse({ ...etf, category: '기타' }).success).toBe(false);
   });
 });
+
+describe('schema bounds (Import rejects scenarios that would hang the app)', () => {
+  const bad = (f: (s: Scenario) => unknown) => parseScenario(JSON.parse(JSON.stringify(f(makeScenario()))));
+  it('rejects endAge 1e7 with a path in the message', () => {
+    const r = bad((s) => ({ ...s, profile: { ...s.profile, endAge: 1e7 } }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain('profile.endAge');
+  });
+  it.each([
+    ['currentAge', (s: Scenario) => ({ ...s, profile: { ...s.profile, currentAge: -3 } })],
+    ['inflation', (s: Scenario) => ({ ...s, profile: { ...s.profile, inflation: 3 } })],
+    ['startMonth', (s: Scenario) => ({ ...s, profile: { ...s.profile, startMonth: 0 } })],
+    ['weight', (s: Scenario) => ({ ...s, accounts: [{ ...s.accounts[0], holdings: [{ etfId: 'x', weight: 2 }] }] })],
+    ['balance', (s: Scenario) => ({ ...s, accounts: [{ ...s.accounts[0], initialBalance: -1 }] })],
+    ['isaCycleYears', (s: Scenario) => ({ ...s, accounts: [{ ...s.accounts[0], isaCycleYears: 1 }] })],
+    ['etf fee', (s: Scenario) => ({ ...s, customEtfs: [{ ...s.customEtfs[0], totalFee: 2 }] })],
+    ['override return', (s: Scenario) => ({ ...s, etfOverrides: { a: { expectedReturn: -0.9 } } })],
+    ['withdrawal', (s: Scenario) => ({ ...s, options: { ...s.options, targetMonthlyWithdrawalReal: -1 } })],
+  ])('rejects out-of-range %s', (_n, f) => {
+    expect(bad(f).ok).toBe(false);
+  });
+});

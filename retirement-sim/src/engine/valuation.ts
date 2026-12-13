@@ -1,6 +1,6 @@
 import { TAX } from '../config/taxRules';
 import { accountValue, type AccountState } from './state';
-import { isaSettlementTax, pensionAgeRate, retirementIncomeReduction, usCapitalGainsTax } from './tax';
+import { isaEarlyTerminationTax, isaSettlementTax, pensionAgeRate, retirementIncomeReduction, usCapitalGainsTax } from './tax';
 import type { Options } from './types';
 
 export const isPensionKind = (kind: AccountState['kind']): boolean => kind === 'pension_savings' || kind === 'dc_irp';
@@ -24,11 +24,14 @@ export function pensionBuckets(s: AccountState): { b1: number; b2: number; b3: n
 
 /**
  * After-tax value if the account were liquidated now (pension accounts: valued at first-pension-year rates).
- * ISA uses the general-type exemption unless `isaType` is given.
+ * ISA uses the general-type exemption unless `isaType` is given. With `isaElapsedMonths` below the 3-year minimum
+ * holding period the ISA is valued as an early termination (중도해지, 15.4% on its income, R13).
  */
 export function liquidationValue(
   s: AccountState,
-  ctx: { age: number; pensionStartAge: number; options: Options; isaType?: 'general' | 'seomin' },
+  ctx: {
+    age: number; pensionStartAge: number; options: Options; isaType?: 'general' | 'seomin'; isaElapsedMonths?: number;
+  },
 ): number {
   const value = accountValue(s);
   switch (s.kind) {
@@ -39,6 +42,9 @@ export function liquidationValue(
       return value - usCapitalGainsTax(unrealized);
     }
     case 'isa':
+      if (ctx.isaElapsedMonths !== undefined && ctx.isaElapsedMonths < TAX.isaMinHoldingMonths.value) {
+        return value - isaEarlyTerminationTax(s.isaTaxableIncome);
+      }
       return value - isaSettlementTax(Math.max(0, s.isaTaxableIncome), ctx.isaType ?? 'general');
     case 'pension_savings':
     case 'dc_irp': {

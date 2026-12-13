@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  annualTaxCredit, bucket3Tax, distributionTax, distributionTaxRate, isaSettlementTax, pensionAgeRate,
+  annualTaxCredit, bucket3Tax, distributionTax, distributionTaxRate, isaEarlyTerminationTax, isaSettlementTax, pensionAgeRate,
   pensionPayoutLimit, retirementIncomeReduction, taxCreditRate, usCapitalGainsTax,
 } from '../tax';
 import { makeEtf as etf } from './fixtures';
@@ -44,5 +44,12 @@ describe('tax', () => {
     expect(annualTaxCredit({ pensionSavingsPersonal: 6e6, irpPersonal: 3e6, isaConversion: 0, annualSalary: 55_000_001 }).credit).toBeCloseTo(1_188_000);
     expect(annualTaxCredit({ pensionSavingsPersonal: 8e6, irpPersonal: 0, isaConversion: 0, annualSalary: 50e6 }).creditBase).toBe(6e6);
     expect(annualTaxCredit({ pensionSavingsPersonal: 6e6, irpPersonal: 3e6, isaConversion: 30e6, annualSalary: 50e6 }).credit).toBeCloseTo(1_980_000);
+  });
+});
+
+describe('isaEarlyTerminationTax (R13: 중도해지)', () => {
+  it('15.4% of positive taxable income, no allowance', () => {
+    expect(isaEarlyTerminationTax(1_000_000)).toBeCloseTo(154_000, 6);
+    expect(isaEarlyTerminationTax(-500_000)).toBe(0);
   });
 });

@@ -12,21 +12,22 @@ export function distributionTax(gross: number, etf: Etf, kind: AccountKind): num
 }
 
 export function pensionAgeRate(age: number, lifeAnnuity: boolean): number {
-  const ageRate = age < 70 ? TAX.pensionTaxUnder70.value
-    : age < 80 ? TAX.pensionTaxUnder80.value
+  const ageRate = age < TAX.pensionTaxAgeBracket1.value ? TAX.pensionTaxUnder70.value
+    : age < TAX.pensionTaxAgeBracket2.value ? TAX.pensionTaxUnder80.value
     : TAX.pensionTax80Plus.value;
   return lifeAnnuity ? Math.min(ageRate, TAX.pensionTaxLifeAnnuity.value) : ageRate;
 }
 
 export function retirementIncomeReduction(yearIndex: number): number {
-  if (yearIndex <= 10) return TAX.retirementIncomeReductionYears1to10.value;
-  if (yearIndex <= 20) return TAX.retirementIncomeReductionYears11to20.value;
+  if (yearIndex <= TAX.retirementIncomeReductionBracket1.value) return TAX.retirementIncomeReductionYears1to10.value;
+  if (yearIndex <= TAX.retirementIncomeReductionBracket2.value) return TAX.retirementIncomeReductionYears11to20.value;
   return TAX.retirementIncomeReductionYears21Plus.value;
 }
 
 export function pensionPayoutLimit(balanceStartOfYear: number, yearIndex: number): number {
-  if (yearIndex >= 11) return Infinity;
-  return (balanceStartOfYear / (11 - yearIndex)) * 1.2;
+  const years = TAX.pensionPayoutLimitYears.value;
+  if (yearIndex >= years) return Infinity;
+  return (balanceStartOfYear / (years - yearIndex)) * TAX.pensionPayoutLimitRate.value;
 }
 
 export function bucket3Tax(totalB3: number, age: number, lifeAnnuity: boolean): number {
@@ -37,6 +38,11 @@ export function bucket3Tax(totalB3: number, age: number, lifeAnnuity: boolean): 
 export function isaSettlementTax(taxableIncome: number, isaType: 'general' | 'seomin'): number {
   const exempt = isaType === 'seomin' ? TAX.isaTaxFreeSeomin.value : TAX.isaTaxFreeGeneral.value;
   return Math.max(0, taxableIncome - exempt) * TAX.isaExcessRate.value;
+}
+
+/** ISA 중도해지 (의무가입기간 3년 미충족): 비과세·9.9% 분리과세 없이 과세소득 전액에 일반 원천징수 15.4%. */
+export function isaEarlyTerminationTax(taxableIncome: number): number {
+  return Math.max(0, taxableIncome) * TAX.krWithholding.value;
 }
 
 export function usCapitalGainsTax(realizedGain: number): number {

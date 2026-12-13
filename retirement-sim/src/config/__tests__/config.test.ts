@@ -33,6 +33,18 @@ describe('TAX constants', () => {
     expect(TAX.financialIncomeThreshold.value).toBe(20_000_000);
   });
 
+  it('final-review constants (R13 + regulatory literals moved out of the engine)', () => {
+    expect(TAX.isaMinHoldingMonths.value).toBe(36);
+    expect(TAX.isaMinHoldingMonths.verified).toBe(true);
+    expect(TAX.minPensionStartAge.value).toBe(55);
+    expect(TAX.pensionPayoutLimitRate.value).toBe(1.2);
+    expect(TAX.pensionPayoutLimitYears.value).toBe(11);
+    expect(TAX.pensionTaxAgeBracket1.value).toBe(70);
+    expect(TAX.pensionTaxAgeBracket2.value).toBe(80);
+    expect(TAX.retirementIncomeReductionBracket1.value).toBe(10);
+    expect(TAX.retirementIncomeReductionBracket2.value).toBe(20);
+  });
+
   it('every constant carries asOf, source, verified', () => {
     for (const c of Object.values(TAX)) {
       expect(c.asOf).toBe('2026-12-13');

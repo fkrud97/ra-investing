@@ -2,7 +2,7 @@ import { TAX } from '../config/taxRules';
 import { allocateContribution, type MonthCtx } from './accumulate';
 import { sell, type HoldingState } from './holding';
 import { accountValue, type AccountState } from './state';
-import { annualTaxCredit, isaSettlementTax, usCapitalGainsTax } from './tax';
+import { annualTaxCredit, isaEarlyTerminationTax, isaSettlementTax, usCapitalGainsTax } from './tax';
 import type { Account, HoldingTarget, Warning } from './types';
 
 const isPension = (s: AccountState): boolean => s.kind === 'pension_savings' || s.kind === 'dc_irp';
@@ -54,12 +54,17 @@ export function applyRefund(
     : s));
 }
 
-/** ISA liquidation: tax on accumulated isaTaxableIncome only; account is emptied and a new cycle starts next month. */
+/**
+ * ISA liquidation: tax on accumulated isaTaxableIncome only; account is emptied and a new cycle starts next month.
+ * `early` (중도해지, < 3 years held): 15.4% on the whole positive income, no allowance and no 9.9% rate (R13).
+ */
 export function settleIsa(
-  s: AccountState, account: Account, ctx: MonthCtx,
+  s: AccountState, account: Account, ctx: MonthCtx, opts: { early?: boolean } = {},
 ): { s: AccountState; tax: number; proceeds: number } {
   const value = accountValue(s);
-  const tax = isaSettlementTax(Math.max(0, s.isaTaxableIncome), account.isaType ?? 'general');
+  const tax = opts.early
+    ? isaEarlyTerminationTax(s.isaTaxableIncome)
+    : isaSettlementTax(Math.max(0, s.isaTaxableIncome), account.isaType ?? 'general');
   const holdings = s.holdings.map((h) => ({ ...h, value: 0, costBasis: 0, deferredTaxable: 0 }));
   return {
     s: { ...s, cash: 0, holdings, isaTaxableIncome: 0, isaStartMonth: ctx.monthIndex + 1 },
@@ -67,11 +72,16 @@ export function settleIsa(
   };
 }
 
-/** Receive money (e.g. ISA proceeds). Counts toward ISA conversion credit, or toward personal contributions. */
+/**
+ * Receive money (e.g. ISA proceeds). Counts toward ISA conversion credit, toward personal contributions, or —
+ * with `uncredited` — goes straight to bucket1 (tax-free principal that never earns a credit).
+ */
 export function transferIn(
-  s: AccountState, targets: HoldingTarget[], amount: number, ctx: MonthCtx, opts: { countsAsIsaConversion: boolean },
+  s: AccountState, targets: HoldingTarget[], amount: number, ctx: MonthCtx,
+  opts: { countsAsIsaConversion: boolean; uncredited?: boolean },
 ): AccountState {
   const bought = allocateContribution(s, targets, amount, ctx);
+  if (opts.uncredited) return { ...bought, bucket1: bought.bucket1 + amount };
   return opts.countsAsIsaConversion
     ? { ...bought, isaConversionThisYear: bought.isaConversionThisYear + amount }
     : recordContribution(bought, amount);

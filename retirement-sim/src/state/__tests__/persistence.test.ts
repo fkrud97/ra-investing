@@ -35,3 +35,17 @@ describe('persistence', () => {
     expect(loadScenario(st)).toBeNull();
   });
 });
+
+describe('persistence bounds', () => {
+  const huge = { ...def, profile: { ...def.profile, endAge: 1e7 } };
+  it('import rejects an out-of-range scenario with the zod message', () => {
+    const r = importScenarioJson(JSON.stringify(huge));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain('profile.endAge');
+  });
+  it('a stored out-of-range scenario is not loaded (falls back instead of hanging)', () => {
+    const st = memStorage();
+    st.setItem(STORAGE_KEY, JSON.stringify(huge));
+    expect(loadScenario(st)).toBeNull();
+  });
+});

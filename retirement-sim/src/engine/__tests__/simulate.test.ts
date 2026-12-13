@@ -311,7 +311,7 @@ describe('review fixes', () => {
     expect(r.lifetime.totalRefund).toBeCloseTo(990_000, 6);
   });
 
-  it('I1b) ISA conversion in a retirement year with no accumulation months still earns credit', () => {
+  it('I1b) R13: a 12-month ISA settled at retirement is 중도해지 -> no credit, money enters pension as bucket1', () => {
     const s = scenario({
       profile: { currentAge: 44, retirementAge: 45, endAge: 47 },
       accounts: [
@@ -323,9 +323,11 @@ describe('review fixes', () => {
       ],
     });
     const r = simulate(s, PRESETS);
-    // retirement at m=12 (January): ISA settled then, converted to pension -> 10M x 16.5%
-    expect(r.years[0].taxCreditRefund).toBe(0);
-    expect(r.years[1].taxCreditRefund).toBeCloseTo(1_650_000, 6);
+    // retirement at m=12 (January 2028): only 12 months elapsed -> early termination, no conversion credit.
+    for (const y of r.years) expect(y.taxCreditRefund).toBe(0);
+    expect(r.years[1].byAccount.ps).toBeCloseTo(10_000_000, 6);
+    // uncredited principal (bucket1) is tax-free on liquidation (b3 would be taxed at 5.5%)
+    expect(r.lifetime.endAfterTax).toBeCloseTo(10_000_000, 6);
   });
 
   it('M2) fractional ages that leave no retirement month -> AGE_ORDER', () => {
@@ -353,5 +355,147 @@ describe('review fixes', () => {
       })],
     });
     expect(simulate(s, PRESETS).years[0].afterTaxValueReal).toBeCloseTo(10_000_000 / 1.12, 4);
+  });
+});
+
+describe('R13: ISA settlement at retirement', () => {
+  const isaPs = (over: Partial<Account>, profile: Partial<Profile>, isaEtf = 'grow') => scenario({
+    profile,
+    accounts: [
+      makeAccount('isa', [{ etfId: isaEtf, weight: 1 }], {
+        id: 'isa', initialBalance: 10_000_000, monthlyContribution: 0, isaElapsedMonths: 0,
+        isaMaturityAction: 'toPension', isaMaturityTargetId: 'ps', ...over,
+      }),
+      makeAccount('pension_savings', [{ etfId: 'zero', weight: 1 }], { id: 'ps', initialBalance: 0, monthlyContribution: 0 }),
+    ],
+  });
+
+  it('12-month ISA settled at retirement: 15.4% on income, no allowance, no refund, bucket1', () => {
+    const r = simulate(isaPs({}, { currentAge: 44, retirementAge: 45, endAge: 47 }), PRESETS);
+    expect(r.errors).toEqual([]);
+    // 10M grows 10%/yr for 12 months -> 11M, taxable income 1M (< 2M allowance, but 중도해지 has none)
+    expect(r.years[1].taxesPaid).toBeCloseTo(154_000, 0);
+    expect(r.years[1].byAccount.ps).toBeCloseTo(10_846_000, 0);
+    expect(r.lifetime.totalRefund).toBe(0);
+    expect(r.lifetime.endAfterTax).toBeCloseTo(10_846_000, 0);
+  });
+
+  it('early settlement mid-year in an accumulation year still earns no credit (not a conversion)', () => {
+    const r = simulate(isaPs({}, { currentAge: 44, retirementAge: 44.5, endAge: 46 }), PRESETS);
+    const value = 10_000_000 * 1.1 ** 0.5;
+    const tax = (value - 10_000_000) * 0.154;
+    expect(r.years[0].taxesPaid).toBeCloseTo(tax, 0);
+    expect(r.lifetime.totalRefund).toBe(0);
+    expect(r.lifetime.endAfterTax).toBeCloseTo(value - tax, 0);
+  });
+
+  it('early settlement toTaxable: after-tax money moves, 15.4% tax', () => {
+    const s = scenario({
+      profile: { currentAge: 44, retirementAge: 45, endAge: 46 },
+      accounts: [
+        makeAccount('isa', [{ etfId: 'grow', weight: 1 }], {
+          id: 'isa', initialBalance: 10_000_000, monthlyContribution: 0, isaElapsedMonths: 0,
+          isaMaturityAction: 'toTaxable', isaMaturityTargetId: 'tk',
+        }),
+        makeAccount('taxable_kr', [{ etfId: 'zero', weight: 1 }], { id: 'tk', initialBalance: 0, monthlyContribution: 0 }),
+      ],
+    });
+    const r = simulate(s, PRESETS);
+    expect(r.years[1].taxesPaid).toBeCloseTo(154_000, 0);
+    expect(r.years[1].byAccount.tk).toBeCloseTo(10_846_000, 0);
+  });
+
+  it('full 36-month maturity in a year without earned income: conversion transfers, no refund, bucket1', () => {
+    const r = simulate(isaPs({ isaElapsedMonths: 36 }, { currentAge: 44, retirementAge: 44, endAge: 46 }, 'zero'), PRESETS);
+    expect(r.errors).toEqual([]);
+    expect(r.years[0].byAccount.ps).toBeCloseTo(10_000_000, 6);
+    expect(r.lifetime.totalRefund).toBe(0);
+    expect(r.lifetime.endAfterTax).toBeCloseTo(10_000_000, 6);
+  });
+
+  it('liquidation value of an ISA before 3 years uses the 중도해지 rate', () => {
+    const r = simulate(isaPs({}, { currentAge: 44, retirementAge: 46, endAge: 47 }), PRESETS);
+    // end of 2027: 12 months elapsed, income 1M -> afterTax = 11M - 154k (+ empty ps)
+    expect(r.years[0].afterTaxValue).toBeCloseTo(11_000_000 - 154_000, 0);
+  });
+});
+
+describe('ISA maturity target kind (minor 5)', () => {
+  it('toPension into a non-pension account -> INVALID_ISA_TARGET error', () => {
+    const s = scenario({
+      profile: { currentAge: 40, retirementAge: 45, endAge: 46 },
+      accounts: [
+        makeAccount('isa', [{ etfId: 'zero', weight: 1 }], {
+          id: 'isa', isaMaturityAction: 'toPension', isaMaturityTargetId: 'tk',
+        }),
+        makeAccount('taxable_kr', [{ etfId: 'zero', weight: 1 }], { id: 'tk' }),
+      ],
+    });
+    const r = simulate(s, PRESETS);
+    expect(r.errors.map((e) => e.code)).toContain('INVALID_ISA_TARGET');
+    expect(r.years).toEqual([]);
+  });
+
+  it.each([['toTaxable' as const], [undefined]])('action %s into a pension account: warning, no credit, bucket1', (action) => {
+    const s = scenario({
+      profile: { currentAge: 40, retirementAge: 45, endAge: 46 },
+      accounts: [
+        makeAccount('isa', [{ etfId: 'zero', weight: 1 }], {
+          id: 'isa', initialBalance: 10_000_000, monthlyContribution: 0, isaElapsedMonths: 35,
+          isaMaturityAction: action, isaMaturityTargetId: 'ps',
+        }),
+        makeAccount('pension_savings', [{ etfId: 'zero', weight: 1 }], { id: 'ps', initialBalance: 0, monthlyContribution: 0 }),
+      ],
+    });
+    const r = simulate(s, PRESETS);
+    expect(r.errors).toEqual([]);
+    expect(r.warnings.some((w) => w.code === 'INVALID_ISA_TARGET' && w.accountId === 'isa')).toBe(true);
+    expect(r.years[0].byAccount.ps).toBeCloseTo(10_000_000, 6);
+    expect(r.lifetime.totalRefund).toBe(0);
+    expect(r.lifetime.endAfterTax).toBeCloseTo(10_000_000, 6);
+  });
+});
+
+describe('input bounds (unbounded scenarios must not hang)', () => {
+  const base = () => scenario({
+    accounts: [makeAccount('taxable_kr', [{ etfId: 'zero', weight: 1 }], { id: 'tk' })],
+  });
+  const codes = (s: Scenario) => validateScenario(s, buildEtfMap(PRESETS, s), getRegulation(s.regulationId, [])).errors.map((e) => e.code);
+
+  it('endAge 1e7 -> OUT_OF_RANGE; simulate/compare/solve return immediately', () => {
+    const s = { ...base(), profile: { ...base().profile, endAge: 1e7 } };
+    expect(codes(s)).toContain('OUT_OF_RANGE');
+    const t0 = performance.now();
+    const r = simulate(s, PRESETS);
+    const c = compareScenarios(s, PRESETS);
+    const max = solveMaxWithdrawal(s, PRESETS);
+    expect(performance.now() - t0).toBeLessThan(200);
+    expect(r.years).toEqual([]);
+    expect(r.errors.map((e) => e.code)).toContain('OUT_OF_RANGE');
+    expect(c.base.years).toEqual([]);
+    expect(max).toBe(0);
+  });
+
+  it.each([
+    ['currentAge -1', (s: Scenario) => ({ ...s, profile: { ...s.profile, currentAge: -1 } })],
+    ['endAge 121', (s: Scenario) => ({ ...s, profile: { ...s.profile, endAge: 121 } })],
+    ['pensionStartAge 130', (s: Scenario) => ({ ...s, profile: { ...s.profile, pensionStartAge: 130 } })],
+    ['inflation 2', (s: Scenario) => ({ ...s, profile: { ...s.profile, inflation: 2 } })],
+    ['salaryGrowth NaN', (s: Scenario) => ({ ...s, profile: { ...s.profile, salaryGrowth: Number.NaN } })],
+    ['salary negative', (s: Scenario) => ({ ...s, profile: { ...s.profile, annualSalary: -1 } })],
+    ['startMonth 13', (s: Scenario) => ({ ...s, profile: { ...s.profile, startMonth: 13 } })],
+    ['withdrawal Infinity', (s: Scenario) => ({ ...s, options: { ...s.options, targetMonthlyWithdrawalReal: Infinity } })],
+    ['weight 1.5', (s: Scenario) => ({ ...s, accounts: [{ ...s.accounts[0], holdings: [{ etfId: 'zero', weight: 1.5 }] }] })],
+    ['negative balance', (s: Scenario) => ({ ...s, accounts: [{ ...s.accounts[0], initialBalance: -5 }] })],
+    ['isaCycleYears 2', (s: Scenario) => ({ ...s, accounts: [makeAccount('isa', [], { id: 'i', isaCycleYears: 2 })] })],
+    ['isaCycleYears 11', (s: Scenario) => ({ ...s, accounts: [makeAccount('isa', [], { id: 'i', isaCycleYears: 11 })] })],
+    ['etf return 5', (s: Scenario) => ({ ...s, etfOverrides: { zero: { expectedReturn: 5 } } })],
+    ['etf fee -0.1', (s: Scenario) => ({ ...s, etfOverrides: { zero: { totalFee: -0.1 } } })],
+  ])('%s -> OUT_OF_RANGE', (_n, f) => {
+    expect(codes(f(base()))).toContain('OUT_OF_RANGE');
+  });
+
+  it('the default-like base scenario stays valid', () => {
+    expect(codes(base())).toEqual([]);
   });
 });

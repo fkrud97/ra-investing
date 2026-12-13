@@ -70,6 +70,25 @@ describe('ISA settlement and conversion', () => {
     expect(r.refund).toBeCloseTo(1_702_475.1, 0);
     expect(r.states[0].bucket1).toBeCloseTo(2_862_279, 0);
   });
+  it('settleIsa early (중도해지): 15.4% on taxable income, no allowance', () => {
+    const s = runMonths(initAccountState(isaAcc, c10.etfs), 12, c10);
+    const r = settleIsa(s, isaAcc, { ...c10, monthIndex: 12 }, { early: true });
+    expect(r.tax).toBeCloseTo(s.isaTaxableIncome * 0.154, 6);
+    expect(r.proceeds).toBeCloseTo(accountValue(s) - r.tax, 6);
+  });
+  it('transferIn uncredited: lands in bucket1, not a contribution or conversion', () => {
+    const t = transferIn(initAccountState(psAcc, c10.etfs), [{ etfId: 'kr', weight: 1 }], 100, c10, {
+      countsAsIsaConversion: false, uncredited: true,
+    });
+    expect([t.personalContribThisYear, t.isaConversionThisYear, t.bucket1]).toEqual([0, 0, 100]);
+  });
+  it('uncredited part of a large conversion goes to bucket1 (not dropped)', () => {
+    const t = { ...initAccountState(psAcc, c10.etfs), isaConversionThisYear: 30_000_000 };
+    const r = yearEndTaxCredit([t], [psAcc], 50_000_000);
+    // creditBase = min(30M, 9M + min(3M, 3M)) = 12M -> 18M uncredited
+    expect(r.creditBase).toBeCloseTo(12_000_000, 6);
+    expect(r.states[0].bucket1).toBeCloseTo(18_000_000, 6);
+  });
   it('transferIn without conversion counts as personal contribution', () => {
     const t = transferIn(initAccountState(psAcc, c10.etfs), [{ etfId: 'kr', weight: 1 }], 100, c10, { countsAsIsaConversion: false });
     expect([t.personalContribThisYear, t.isaConversionThisYear]).toEqual([100, 0]);
