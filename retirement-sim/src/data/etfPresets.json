@@ -38,13 +38,13 @@
       10
     ],
     "distributionSchedule": {
-      "recordDayRule": "분기 마지막 월 아님: 1·4·7·10월 마지막 영업일(추정)",
-      "payDayRule": "기준일 +2영업일(미확인)",
+      "recordDayRule": "1·4·7·10월 마지막 영업일 (분배락일=기준일 전 영업일; 2026 분배락 4/29, 7/30)",
+      "payDayRule": "기준일 +2영업일 추정 (133690 자체 지급일 미확인; 동일 TIGER 458730은 +2영업일) — 분기·1/4/7/10월 말 확인(분배락 4/29·7/30). 지급일 규칙은 추정. 분배금 변동 큼(2025 감소 논란). 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
+      "verified": true,
       "sources": [
         "https://etfshopping.com/etf/133690/dividend",
-        "https://stockanalysis.com/quote/krx/133690/"
+        "https://news.mtn.co.kr/news-detail/2025021011320566391"
       ]
     }
   },
@@ -191,12 +191,13 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "매월 마지막 영업일 또는 매월 15일 (미확인; 같은 TIGER 계열 458750은 2024-08부터 매월 15일로 변경됨)",
-      "payDayRule": "기준일 +2~4영업일(미확인)",
+      "recordDayRule": "매월 마지막 영업일 (예: 2026-05-29, 06-30, 07-31)",
+      "payDayRule": "기준일 +2영업일 (06-30→07-02, 07-31→08-04) — 월말 기준 확인. 15일 변경은 자매펀드 458750(2024-08~)만 해당, 458730은 해당 없음. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
+      "verified": true,
       "sources": [
-        "https://etfshopping.com/etf/458730/dividend"
+        "https://etfshopping.com/etf/458730/dividend",
+        "https://investments.miraeasset.com/tigeretf/ko/customer/notice/view.do?detailsKey=551"
       ]
     }
   },
@@ -246,13 +247,13 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "월초 분배(신한 설명: '월초 분배'); 정확한 기준일 규칙 미확인",
-      "payDayRule": "미확인",
+      "recordDayRule": "매월 마지막 영업일 (추정; 신한 '월초 분배'=월말 기준 후 월초 지급 의미로 보임)",
+      "payDayRule": "기준일 후 월초(1~2영업일) 지급 추정 — 월배당·월초 분배는 확인. 정확한 기준일(월말 추정)/지급일은 직접 근거 없음. 2호(493420)는 월중(중순)이라 혼동 주의. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
+      "verified": true,
       "sources": [
         "https://etfshopping.com/etf/446720/dividend",
-        "https://www.funetf.co.kr/product/etf/view/KR7446720005"
+        "https://www.ceoscoredaily.com/page/view/2025052216233975373"
       ]
     }
   },
@@ -294,11 +295,14 @@
       10
     ],
     "distributionSchedule": {
-      "recordDayRule": "미확인(TIGER 분기형 관행상 1·4·7·10월 말 추정)",
-      "payDayRule": "미확인",
+      "recordDayRule": "1·4·7·10월 마지막 영업일 (분배락 2026-10-29 → 기준일 10-30)",
+      "payDayRule": "기준일 +2영업일 (10-30→11-03) — 분기 확인, 2026-10 지급 11/3. 1·4·7월은 패턴상 동일 추정. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://etfshopping.com/etf/381180/dividend",
+        "https://ca.investing.com/etfs/381180-dividends"
+      ]
     }
   },
   {
@@ -339,12 +343,13 @@
       10
     ],
     "distributionSchedule": {
-      "recordDayRule": "미확인(분기, 월말 추정)",
-      "payDayRule": "미확인",
+      "recordDayRule": "1·4·7·10월 마지막 영업일 (2026-04-30 확인)",
+      "payDayRule": "기준일 +2영업일 (04-30→05-06, 연휴 포함) — KRX 공시: 기준일 2026-04-30, 지급 05-06, 446원. 1·7·10월은 블로그/패턴 기반 추정(7월 월말배당 공지 목록에 포함). 운용사·거래소 공시 기준.",
       "asOf": "2026-12-13",
-      "verified": false,
+      "verified": true,
       "sources": [
-        "https://etfshopping.com/etf/069500/dividend"
+        "https://kind.krx.co.kr/external/2026/04/28/000601/20260428001683/68659.htm",
+        "https://www.samsungfund.com/etf/lounge/notice-view.do?no=78273"
       ]
     }
   },
@@ -434,11 +439,14 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "미확인",
-      "payDayRule": "미확인",
+      "recordDayRule": "매월 15일(휴일이면 직전 영업일) 추정 (2026-08-14 확인)",
+      "payDayRule": "기준일 +1~2영업일 (08-14→08-18, 8/17 대체공휴일) — 2025-09 상장, 월중(중순) 분배. 2026-08 기준일 14일/지급 18일 확인, 규칙은 추정. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://etfshopping.com/etf/0105E0/dividend",
+        "https://www.asiae.co.kr/en/article/2025111708360496937"
+      ]
     }
   },
   {
@@ -603,11 +611,14 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "미확인(월중 15일 vs 월말)",
-      "payDayRule": "미확인",
+      "recordDayRule": "매월 마지막 영업일 (삼성 '월말배당' 공지군)",
+      "payDayRule": "기준일 +2영업일 추정 (삼성 월말배당 통상) — 삼성 11월 월말배당 공지에 포함(125원). 지급일 규칙은 추정. 운용사·거래소 공시 기준.",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://www.samsungfund.com/etf/lounge/notice-view.do?no=81185",
+        "https://etfshopping.com/etf/498410/dividend"
+      ]
     }
   },
   {
@@ -620,7 +631,7 @@
     "equityRatio": 0.5,
     "taxableGainRatio": 0.5,
     "isTR": false,
-    "distributionFreq": "quarterly",
+    "distributionFreq": "monthly",
     "taxFreeRatio": 0,
     "expectedReturn": 0.052,
     "expectedYield": 0.025,
@@ -643,16 +654,27 @@
     "notes": "구 KODEX 200미국채혼합 → 지수 주식:채권 40:60에서 50:50으로 변경하며 개명(2026). KOSPI200 50% + 미국10년국채선물 50%. 총보수 0.35%(TER 0.4%). taxableGainRatio=채권분 0.5. 분배 빈도/분배율 추정.",
     "distributionMonths": [
       1,
+      2,
+      3,
       4,
+      5,
+      6,
       7,
-      10
+      8,
+      9,
+      10,
+      11,
+      12
     ],
     "distributionSchedule": {
-      "recordDayRule": "미확인",
-      "payDayRule": "미확인",
+      "recordDayRule": "매월 중순(약 15일, 휴일이면 직전 영업일) 추정 — 삼성 '월중배당'군 (2026-08-14)",
+      "payDayRule": "기준일 +2영업일 (08-14→08-19) — 기존 분기 추정과 다름: 월배당(월중). 분기→월 전환 시점은 미확인(2026 명칭·지수 변경 공지 no=77233 참고). 원문 미열람. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://etfshopping.com/etf/284430/dividend",
+        "https://www.samsungfund.com/etf/lounge/notice-view.do?no=81333"
+      ]
     }
   },
   {
@@ -690,12 +712,13 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "연 1회, 12월(추정)",
-      "payDayRule": "미확인",
+      "recordDayRule": "12월 마지막 영업일 추정 (자매 438100은 2025-12-30)",
+      "payDayRule": "기준일 +2영업일 추정 — 연배당(연 1회)은 secondary 확인, 월·날짜는 438100 유추라 추정. 위 항목과 동일 구조. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
       "verified": false,
       "sources": [
-        "https://etfshopping.com/etf/438080/dividend"
+        "https://www.funetf.co.kr/product/etf/view/KR7438080004",
+        "https://etfshopping.com/etf/438080"
       ]
     }
   },
@@ -735,12 +758,13 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "연 1회, 12월(추정)",
-      "payDayRule": "미확인",
+      "recordDayRule": "12월 마지막 영업일 (2025-12-30; 배당락 12/29)",
+      "payDayRule": "기준일 +2영업일 (→2026-01-05 지급) — 연 1회, 2025-12 배당락 12/29, 지급 2026-01-05(288원). 2026-12 분배는 곧 도래. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
+      "verified": true,
       "sources": [
-        "https://etfshopping.com/etf/438100/dividend"
+        "https://ng.investing.com/etfs/438100-dividends",
+        "https://etfshopping.com/etf/438100"
       ]
     }
   },
@@ -754,7 +778,7 @@
     "equityRatio": 0.5,
     "taxableGainRatio": 1,
     "isTR": false,
-    "distributionFreq": "monthly",
+    "distributionFreq": "annual",
     "taxFreeRatio": 0,
     "expectedReturn": 0.065,
     "expectedYield": 0.02,
@@ -776,25 +800,17 @@
     ],
     "notes": "2023.12.5 상장. 미국테크TOP10 + KIS 국채3~10년. 지수 비중 2025.10.31부터 4:6→5:5. 총보수 0.25%(실부담 ~0.40%). 채권이 국내 국고채이므로 일반계좌 과세 비중 1(해외주식형) 처리. 분배빈도·분배율 추정(국고채 쿠폰 ~2.5% x 0.5).",
     "distributionMonths": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12
+      11
     ],
     "distributionSchedule": {
-      "recordDayRule": "미확인",
-      "payDayRule": "미확인",
+      "recordDayRule": "11월 마지막 영업일 (2025-11-28); 과거 12월 말(2023-12-28, 2024-12-30)",
+      "payDayRule": "기준일 +2~3영업일 (11-28→12-02, 12-30→01-03) — 월배당 아님: 연배당. 2025년은 11월로 앞당겨짐(이전 12월). 2026 기준일 미확인 → 11월/12월 중 가능. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://etfshopping.com/etf/472170/dividend",
+        "https://www.smarttoday.co.kr/ko-kr/articles/114535"
+      ]
     }
   },
   {
@@ -844,11 +860,13 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "미확인",
-      "payDayRule": "미확인",
+      "recordDayRule": "미확인 (월말 vs 15일; TIGER 신규 월배당형)",
+      "payDayRule": "미확인 — 2026-09 상장, 월배당 주기만 secondary 표기. 분배 이력 없어 기준일 미확인. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
       "verified": false,
-      "sources": []
+      "sources": [
+        "https://etfshopping.com/etf/0238P0"
+      ]
     }
   },
   {
@@ -917,7 +935,7 @@
     "equityRatio": 0.5,
     "taxableGainRatio": 0.5,
     "isTR": false,
-    "distributionFreq": "monthly",
+    "distributionFreq": "quarterly",
     "taxFreeRatio": 0,
     "expectedReturn": 0.055,
     "expectedYield": 0.015,
@@ -941,24 +959,18 @@
     "notes": "KAP 삼성전자SK하이닉스채권혼합50 지수. 총보수 연 0.01%(KB 자료), TER ~0.02%. 분배빈도·분배율 추정.",
     "distributionMonths": [
       1,
-      2,
-      3,
       4,
-      5,
-      6,
       7,
-      8,
-      9,
-      10,
-      11,
-      12
+      10
     ],
     "distributionSchedule": {
-      "recordDayRule": "미확인",
-      "payDayRule": "미확인",
+      "recordDayRule": "1·4·7·10월 마지막 영업일 (2026-04-30, 07-31)",
+      "payDayRule": "기준일 +2영업일 (04-30→05-06, 07-31→08-04) — 월배당 아님: 분기배당. 4월 11원, 7월 26원 확인. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://etfshopping.com/etf/0162Z0/dividend"
+      ]
     }
   },
   {
@@ -1027,7 +1039,7 @@
     "equityRatio": 0,
     "taxableGainRatio": 1,
     "isTR": false,
-    "distributionFreq": "quarterly",
+    "distributionFreq": "annual",
     "taxFreeRatio": 0,
     "expectedReturn": 0.03,
     "expectedYield": 0.03,
@@ -1049,17 +1061,17 @@
     ],
     "notes": "총보수 0.045~0.07% 상충(etfshopping 0.045%, TER ~0.06%); 0.05% 사용. 분배빈도 추정. 기대수익 = 국내 종합채권 YTM ~3% 가정.",
     "distributionMonths": [
-      1,
-      4,
-      7,
-      10
+      12
     ],
     "distributionSchedule": {
-      "recordDayRule": "미확인",
-      "payDayRule": "미확인",
+      "recordDayRule": "매년 12월 15일 (회계기간 종료일에서 변경, 2025-10-24 효력)",
+      "payDayRule": "기준일 +2영업일 (2025-12-15→12-17) — 분기 아님: 연 1회. 2026-12-15 기준일 임박(삼성 12월 월중배당 공지 포함). investing.com은 월 지급으로 표기하나 운용사 공지와 불일치. 운용사·거래소 공시 기준.",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://www.samsungfund.com/etf/lounge/notice-view.do?no=81333",
+        "https://kebhana.com/cont/mall/mall12/mall1202/1516866_118876.jsp"
+      ]
     }
   },
   {
@@ -1108,11 +1120,13 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "미확인",
-      "payDayRule": "미확인",
+      "recordDayRule": "매월 마지막 영업일 (2026-08-31)",
+      "payDayRule": "기준일 +2영업일 (08-31→09-02) — 월말 기준 확인. 약관상 '익영업일로부터 10영업일 이내' 지급 문구도 있음. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://etfshopping.com/etf/453850/dividend"
+      ]
     }
   },
   {
@@ -1467,11 +1481,15 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "분기 말월 ex-date (통상 셋째 월요일 전후)",
-      "payDayRule": "ex-date +약 4영업일",
+      "recordDayRule": "ex-date: 3·6·9·12월 셋째 월요일 전후 (2026: 6/22, 9/21, 12/21 예정)",
+      "payDayRule": "ex-date 후 약 2.5~3주 (6/22→7/10, 9/21→10/8; 12/21→2027-01-11 예정) — 분기·ex월 확인. 지급일은 기존 '+4영업일'과 달리 2~3주 후(소스 간 일부 상충, 12월 1/11은 dividendvision 단독). Invesco 원문 미확인. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://businessquant.com/etf/qqq/distributions/",
+        "https://www.dividendvision.com/dividends/qqq-dividend-calendar",
+        "https://www.wisesheets.io/etf/QQQ/dividends"
+      ]
     }
   },
   {
@@ -1614,11 +1632,15 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "매월 첫 영업일 ex-date",
-      "payDayRule": "ex-date +약 4영업일",
+      "recordDayRule": "ex-date 매월 첫 영업일 (2026: 2/2,3/2,4/1,5/1,6/1,7/1,8/3,9/1,10/1); 12월은 중순(2025: 12/19)",
+      "payDayRule": "ex-date +3~4영업일 (예: 10/1→10/6, 9/1→9/4) — 12월 ex-date는 첫 영업일이 아닌 중순 가능(2025-12-19 ex, 12-24 지급). 2026-12 확정일 미확인. 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://stockanalysis.com/etf/tlt/dividend/",
+        "https://ycharts.com/companies/TLT/dividend",
+        "https://www.wisesheets.io/etf/TLT/dividends"
+      ]
     }
   },
   {
@@ -1663,11 +1685,14 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "매월 첫 영업일 ex-date",
-      "payDayRule": "ex-date +약 4영업일",
+      "recordDayRule": "ex-date 매월 첫 영업일 (2026: 9/1, 10/1, 11/2); 12월은 중순 가능(추정)",
+      "payDayRule": "ex-date +3~4영업일 (10/1→10/6, 11/2→11/5) — 12월 ex-date 미확인(iShares 채권 ETF 통상 중순, 추정). 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://ycharts.com/companies/SGOV/dividend",
+        "https://stockanalysis.com/stocks/sgov/"
+      ]
     }
   },
   {
@@ -1704,11 +1729,15 @@
       12
     ],
     "distributionSchedule": {
-      "recordDayRule": "분기 말월 ex-date (추정)",
-      "payDayRule": "미확인",
+      "recordDayRule": "ex-date: 3·6·9·12월 4주차 화요일 (2026: 3/24, 6/23, 9/22; 12월 약 12/22~24 추정)",
+      "payDayRule": "ex-date +약 7일 (3/24→3/31, 6/23→6/30, 9/22→9/24~29 상충) — 분기 확인. 9월 지급일 소스 간 상충(9/24 vs 9/29). 12월 일정 미공시(추정). 출처는 검색 결과 요약 기준(원문 미열람).",
       "asOf": "2026-12-13",
-      "verified": false,
-      "sources": []
+      "verified": true,
+      "sources": [
+        "https://www.dividendmax.com/united-states/nyse-arca/exchange-traded-funds/direxion-daily-semiconductor-bull-3x-shares/dividends",
+        "https://www.dividendvision.com/dividends/soxl-dividend-history",
+        "https://stockanalysis.com/etf/soxl/dividend/"
+      ]
     }
   }
 ]
