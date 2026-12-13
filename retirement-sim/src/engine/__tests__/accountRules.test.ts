@@ -50,14 +50,14 @@ describe('validateAllocation', () => {
     expect(v.suggestion![0].weight).toBeCloseTo(0.7); expect(v.suggestion![1].weight).toBeCloseTo(0.3);
   });
   it('exactly 70% is ok', () => {
-    expect(validateAllocation(dc([{ etfId: 'nasdaq', weight: 0.7 }, { etfId: 'cd', weight: 0.3 }]), m, reg).ok).toBe(true);
+    expect(validateAllocation(dc([{ etfId: 'nasdaq', weight: 0.7 }, { etfId: cd.id, weight: 0.3 }]), m, reg).ok).toBe(true);
   });
   it('isa has no cap; weight sum / empty / not allowed / reclassified', () => {
     expect(validateAllocation(isa([{ etfId: 'nasdaq', weight: 1 }]), m, reg).ok).toBe(true);
     expect(validateAllocation(isa([{ etfId: 'nasdaq', weight: 0.5 }]), m, reg).issues.map((i) => i.code)).toContain('WEIGHT_SUM');
     expect(validateAllocation(isa([]), m, reg).issues.map((i) => i.code)).toContain('EMPTY_HOLDINGS');
     expect(validateAllocation(isa([{ etfId: 'voo', weight: 1 }]), m, reg).issues.map((i) => i.code)).toContain('NOT_ALLOWED');
-    const r = validateAllocation(dc([{ etfId: 'bondmix51', weight: 0.3 }, { etfId: 'cd', weight: 0.7 }]), m, reg);
+    const r = validateAllocation(dc([{ etfId: 'bondmix51', weight: 0.3 }, { etfId: cd.id, weight: 0.7 }]), m, reg);
     expect(r.issues.map((i) => i.code)).toContain('MIX_RECLASSIFIED');
     expect(r.ok).toBe(true);
   });
