@@ -1,0 +1,1714 @@
+[
+  {
+    "id": "tiger-us-nasdaq100",
+    "name": "TIGER 미국나스닥100",
+    "ticker": "133690",
+    "listing": "KR",
+    "category": "국내상장해외주식",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.09,
+    "expectedYield": 0.004,
+    "totalFee": 0.000068,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://dealsite.co.kr/articles/136116",
+      "https://etfshopping.com/etf/133690",
+      "https://stockanalysis.com/quote/krx/133690/"
+    ],
+    "notes": "총보수 연 0.0068%(미래에셋 인하 발표). 합성총보수(TER) ~0.09%, 실부담 ~0.13%. 분기배당(1/4/7/10월말), 트레일링 분배율 ~0.45%.",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "분기 마지막 월 아님: 1·4·7·10월 마지막 영업일(추정)",
+      "payDayRule": "기준일 +2영업일(미확인)",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": [
+        "https://etfshopping.com/etf/133690/dividend",
+        "https://stockanalysis.com/quote/krx/133690/"
+      ]
+    }
+  },
+  {
+    "id": "tiger-us-sp500",
+    "name": "TIGER 미국S&P500",
+    "ticker": "360750",
+    "listing": "KR",
+    "category": "국내상장해외주식",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.08,
+    "expectedYield": 0.011,
+    "totalFee": 0.000068,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://dealsite.co.kr/articles/136116",
+      "https://etfshopping.com/etf/360750"
+    ],
+    "notes": "총보수 0.0068%, TER ~0.06%, 실부담 ~0.098%. 분배율은 추정(S&P500 배당 ~1.2% - 원천세).",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "1·4·7·10월 마지막 영업일",
+      "payDayRule": "기준일 +2영업일 (7/31 기준 -> 8/4 지급 보도)",
+      "asOf": "2026-12-13",
+      "verified": true,
+      "sources": [
+        "https://etfshopping.com/etf/360750/dividend",
+        "https://bullstory.io/blog/tiger-sp-500-배당금-완전-정리-지급일배당률세금tr-비교-2026"
+      ]
+    }
+  },
+  {
+    "id": "kodex-us-sp500",
+    "name": "KODEX 미국S&P500",
+    "ticker": "379800",
+    "listing": "KR",
+    "category": "국내상장해외주식",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.08,
+    "expectedYield": 0.011,
+    "totalFee": 0.000062,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.ceoscoredaily.com/page/view/2025020711022872010",
+      "https://news.mtn.co.kr/news-detail/2025012209343883183/share-modal"
+    ],
+    "notes": "2025.1 KODEX 미국S&P500TR에서 개명·분배형 전환(분기배당, isTR=false). 2025.2 총보수 0.0099%→0.0062%. 분배율 추정.",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "1·4·7·10월 마지막 영업일",
+      "payDayRule": "기준일 +2영업일 (7/31 -> 8/4)",
+      "asOf": "2026-12-13",
+      "verified": true,
+      "sources": [
+        "https://etfshopping.com/etf/379800/dividend",
+        "https://ca.investing.com/etfs/379800-dividends"
+      ]
+    }
+  },
+  {
+    "id": "tiger-us-dividend-dowjones",
+    "name": "TIGER 미국배당다우존스",
+    "ticker": "458730",
+    "listing": "KR",
+    "category": "국내상장해외주식",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.075,
+    "expectedYield": 0.033,
+    "totalFee": 0.0001,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7458730009",
+      "https://etfshopping.com/etf/458730",
+      "https://tilnote.io/pages/6af8f74958258d5dd1ab134b"
+    ],
+    "notes": "Dow Jones U.S. Dividend 100(SCHD 동일지수). 총보수 0.01% (TER ~0.06%, 실부담 ~0.10%). 최근1년 분배율 ~2.9%라는 블로그 수치 있으나 SCHD 수익률 감안 3.3%로 반올림 추정.",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "매월 마지막 영업일 또는 매월 15일 (미확인; 같은 TIGER 계열 458750은 2024-08부터 매월 15일로 변경됨)",
+      "payDayRule": "기준일 +2~4영업일(미확인)",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": [
+        "https://etfshopping.com/etf/458730/dividend"
+      ]
+    }
+  },
+  {
+    "id": "sol-us-dividend-dowjones",
+    "name": "SOL 미국배당다우존스",
+    "ticker": "446720",
+    "listing": "KR",
+    "category": "국내상장해외주식",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.075,
+    "expectedYield": 0.033,
+    "totalFee": 0.0001,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7446720005",
+      "https://etfshopping.com/etf/446720"
+    ],
+    "notes": "총보수 0.01% 표기(TER ~0.07%), 블로그에 0.1325%(구 기준) 표기도 있어 미확정. 월배당. 분배율 추정.",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "월초 분배(신한 설명: '월초 분배'); 정확한 기준일 규칙 미확인",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": [
+        "https://etfshopping.com/etf/446720/dividend",
+        "https://www.funetf.co.kr/product/etf/view/KR7446720005"
+      ]
+    }
+  },
+  {
+    "id": "tiger-us-phil-semicon",
+    "name": "TIGER 미국필라델피아반도체나스닥",
+    "ticker": "381180",
+    "listing": "KR",
+    "category": "국내상장해외주식",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.09,
+    "expectedYield": 0.003,
+    "totalFee": 0.0049,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7381180009",
+      "https://etfshopping.com/etf/381180"
+    ],
+    "notes": "총보수 미확정: 0.49%로 추정(TER ~0.6% 보도, investing.com 1%). 분배 빈도·분배율 추정. 고변동성 섹터.",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "미확인(TIGER 분기형 관행상 1·4·7·10월 말 추정)",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "kodex-200",
+    "name": "KODEX 200",
+    "ticker": "069500",
+    "listing": "KR",
+    "category": "국내주식",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.06,
+    "expectedYield": 0.018,
+    "totalFee": 0.0015,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.samsungfund.com/sheet/20260805/2ETF01_20260731.pdf",
+      "https://stockanalysis.com/quote/krx/069500/"
+    ],
+    "notes": "총보수 연 0.15%(삼성 2026.7 자료). 분배는 연 4회(1/4/7/10월) 추정. 분배율 ~1.5-2% 추정.",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "미확인(분기, 월말 추정)",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": [
+        "https://etfshopping.com/etf/069500/dividend"
+      ]
+    }
+  },
+  {
+    "id": "rise-large-high-div10-tr",
+    "name": "RISE 대형고배당10TR",
+    "ticker": "315960",
+    "listing": "KR",
+    "category": "국내주식",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 0,
+    "isTR": true,
+    "distributionFreq": "none",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.07,
+    "expectedYield": 0,
+    "totalFee": 0.0007,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.riseetf.co.kr/prod/finderDetail/4494",
+      "https://etfshopping.com/etf/315960"
+    ],
+    "notes": "구 KBSTAR 대형고배당10TR → RISE(2024.7 브랜드 변경). TR형(배당 재투자, 분배 없음). 총보수 0.07%(공식), TER ~0.12%. 기대수익 = KOSPI 대형고배당 가정.",
+    "distributionSchedule": {
+      "recordDayRule": "분배 없음(재투자) - 미확인",
+      "payDayRule": "",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "sol-korea-high-div",
+    "name": "SOL 코리아고배당",
+    "ticker": "0105E0",
+    "listing": "KR",
+    "category": "국내주식",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.07,
+    "expectedYield": 0.05,
+    "totalFee": 0.0015,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.soletf.com/ko/fund/etf/211097",
+      "https://etfshopping.com/etf/0105E0",
+      "https://www.asiae.co.kr/en/article/2025092308493250496"
+    ],
+    "notes": "2025.9 상장, 신한, FnGuide 코리아 고배당 지수 30종목, 매월 중순 지급. 총보수 0.15%(etfshopping), TER ~0.2%. 연환산 분배율 5.34% 보도(초기). expectedYield 0.05 추정.",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "미확인",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "kodex-us-div-covered-call-active",
+    "name": "KODEX 미국배당커버드콜액티브",
+    "ticker": "441640",
+    "listing": "KR",
+    "category": "커버드콜",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.07,
+    "expectedYield": 0.09,
+    "totalFee": 0.0019,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7441640000",
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=80913",
+      "https://etfshopping.com/etf/441640"
+    ],
+    "notes": "총보수 0.19%(funetf 2026.7), TER ~0.26%. 월분배율 0.75-0.78%(2026.6-11 삼성 공지) → 연 ~9.2%. 해외 커버드콜이라 분배 전액 과세(taxFreeRatio 0). 기대수익은 커버드콜 상방제한 반영 7%.",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "매월 15일(월중배당; 휴일이면 직전 영업일 추정)",
+      "payDayRule": "미확인(삼성 공지 표에 있으나 스니펫에 없음)",
+      "asOf": "2026-12-13",
+      "verified": true,
+      "sources": [
+        "https://www.samsungfund.com/etf/lounge/notice-view.do?no=80913",
+        "https://www.samsungfund.com/etf/lounge/notice-view.do?no=80195",
+        "https://www.samsungfund.com/etf/lounge/notice-view.do?no=79533"
+      ]
+    }
+  },
+  {
+    "id": "kodex-200-target-weekly-cc",
+    "name": "KODEX 200타겟위클리커버드콜",
+    "ticker": "498400",
+    "listing": "KR",
+    "category": "커버드콜",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0.8,
+    "expectedReturn": 0.055,
+    "expectedYield": 0.17,
+    "totalFee": 0.0039,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7498400001",
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=80195",
+      "https://www.sedaily.com/article/14107804",
+      "https://daisydrift.com/kodex-200-weekly-covered-call-tax-free-dividend/"
+    ],
+    "notes": "총보수 0.39%(TER ~0.42%). 목표 프리미엄 15%+배당 ~2%; 월분배율 1.38-1.47%(2026.7-10) → 연 ~17%. 국내 옵션 프리미엄 비과세: 2026.4 분배 중 83.6% 비과세 사례 → taxFreeRatio 0.8 (월별 변동, 추정). 기대 총수익은 상방제한 반영 5.5% 가정.",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "매월 15일(월중배당)",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": true,
+      "sources": [
+        "https://www.samsungfund.com/etf/lounge/notice-view.do?no=81333"
+      ]
+    }
+  },
+  {
+    "id": "kodex-fin-high-div-top10-target-weekly-cc",
+    "name": "KODEX 금융고배당TOP10타겟위클리커버드콜",
+    "ticker": "498410",
+    "listing": "KR",
+    "category": "커버드콜",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0.6,
+    "expectedReturn": 0.065,
+    "expectedYield": 0.15,
+    "totalFee": 0.0043,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7498410000",
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=77253",
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=79113"
+    ],
+    "notes": "합성총보수 0.4312%(운용0.359+판매0.001+신탁0.02+사무0.01+기타0.0412, 2026.6 공지; 기타 제외 총보수 ~0.39%). 월분배율 1.22-1.28% → 연 ~15%. 비과세 비중 공시 수치 미확인: 금융주 배당이 커 KOSPI200형보다 낮을 것으로 보고 0.6 추정.",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "미확인(월중 15일 vs 월말)",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "kodex-200-ust-mixed50",
+    "name": "KODEX 200미국채혼합50",
+    "ticker": "284430",
+    "listing": "KR",
+    "category": "채권혼합",
+    "pensionClass": "safe",
+    "equityRatio": 0.5,
+    "taxableGainRatio": 0.5,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.052,
+    "expectedYield": 0.025,
+    "totalFee": 0.0035,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=77233",
+      "https://etfshopping.com/etf/284430"
+    ],
+    "notes": "구 KODEX 200미국채혼합 → 지수 주식:채권 40:60에서 50:50으로 변경하며 개명(2026). KOSPI200 50% + 미국10년국채선물 50%. 총보수 0.35%(TER 0.4%). taxableGainRatio=채권분 0.5. 분배 빈도/분배율 추정.",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "미확인",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "ace-us-sp500-ust-mixed50-active",
+    "name": "ACE 미국S&P500미국채혼합50액티브",
+    "ticker": "438080",
+    "listing": "KR",
+    "category": "채권혼합",
+    "pensionClass": "safe",
+    "equityRatio": 0.5,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "annual",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.06,
+    "expectedYield": 0.024,
+    "totalFee": 0.0015,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7438080004",
+      "https://etfshopping.com/etf/438080"
+    ],
+    "notes": "S&P500+단기미국채 50:50 (investing.com 영문명 '3070 Blend' — 과거 30:70에서 50:50으로 변경 후 '혼합50' 개명 추정). 총보수 0.15%, TER ~0.22%. 연배당, 분배율 ~2.4%(etfshopping).",
+    "distributionMonths": [
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "연 1회, 12월(추정)",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": [
+        "https://etfshopping.com/etf/438080/dividend"
+      ]
+    }
+  },
+  {
+    "id": "ace-us-nasdaq100-ust-mixed50-active",
+    "name": "ACE 미국나스닥100미국채혼합50액티브",
+    "ticker": "438100",
+    "listing": "KR",
+    "category": "채권혼합",
+    "pensionClass": "safe",
+    "equityRatio": 0.5,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "annual",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.065,
+    "expectedYield": 0.019,
+    "totalFee": 0.0015,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7438100000",
+      "https://etfshopping.com/etf/438100",
+      "https://stockhub.kr/etf/438100"
+    ],
+    "notes": "구명칭 ACE 미국나스닥100채권혼합액티브 표기 혼재. 운용보수 0.15%(stockhub), TER ~0.25%. 분배율 ~1.9-2.0%. 분배빈도 미확인(연배당 추정).",
+    "distributionMonths": [
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "연 1회, 12월(추정)",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": [
+        "https://etfshopping.com/etf/438100/dividend"
+      ]
+    }
+  },
+  {
+    "id": "tiger-us-tech-top10-bond-mixed",
+    "name": "TIGER 미국테크TOP10채권혼합",
+    "ticker": "472170",
+    "listing": "KR",
+    "category": "채권혼합",
+    "pensionClass": "safe",
+    "equityRatio": 0.5,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.065,
+    "expectedYield": 0.02,
+    "totalFee": 0.0025,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7472170000",
+      "https://pension.habitfactory.co/etf/472170"
+    ],
+    "notes": "2023.12.5 상장. 미국테크TOP10 + KIS 국채3~10년. 지수 비중 2025.10.31부터 4:6→5:5. 총보수 0.25%(실부담 ~0.40%). 채권이 국내 국고채이므로 일반계좌 과세 비중 1(해외주식형) 처리. 분배빈도·분배율 추정(국고채 쿠폰 ~2.5% x 0.5).",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "미확인",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "tiger-us-sp500-ust-mixed50",
+    "name": "TIGER 미국S&P500미국채혼합50",
+    "ticker": "0238P0",
+    "listing": "KR",
+    "category": "채권혼합",
+    "pensionClass": "safe",
+    "equityRatio": 0.5,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.06,
+    "expectedYield": 0.022,
+    "totalFee": 0.0015,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://biz.sbs.co.kr/amp/article/20000333340",
+      "https://etfshopping.com/etf/0238P0",
+      "https://www.investing.com/etfs/0238p0"
+    ],
+    "notes": "존재 확인: 2026.9.8 신규상장. S&P500 50% + 잔존 0~1년 미국국채 50%, 환노출, 월분배(단기채 이자 재원). 총보수 0.15%. 분배율은 상장 초기라 추정(미국 단기금리 ~3.8% x 0.5 + 배당).",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "미확인",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "kodex-samsung-skhynix-bond-mixed50",
+    "name": "KODEX 삼성전자SK하이닉스채권혼합50",
+    "ticker": "0177N0",
+    "listing": "KR",
+    "category": "채권혼합",
+    "pensionClass": "safe",
+    "equityRatio": 0.5,
+    "taxableGainRatio": 0.5,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.055,
+    "expectedYield": 0.015,
+    "totalFee": 0.0007,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.samsungfund.com/etf/insight/newsroom/view.do?seq=74853",
+      "https://magazine.hankyung.com/business/article/202604074683b",
+      "https://etfshopping.com/etf/0177N0"
+    ],
+    "notes": "2026.4.7 상장. 삼성전자25%+SK하이닉스25%+국내채권50%. 총보수 0.07%(TER ~0.09%). 국내주식분 비과세 → taxableGainRatio≈0.5. 월배당 여부·분배율 추정. 2종목 집중 위험 매우 큼.",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "매월 15일(월중배당)",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": true,
+      "sources": [
+        "https://www.samsungfund.com/etf/lounge/notice-view.do?no=81333"
+      ]
+    }
+  },
+  {
+    "id": "rise-samsung-skhynix-bond-mixed50",
+    "name": "RISE 삼성전자SK하이닉스채권혼합50",
+    "ticker": "0162Z0",
+    "listing": "KR",
+    "category": "채권혼합",
+    "pensionClass": "safe",
+    "equityRatio": 0.5,
+    "taxableGainRatio": 0.5,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.055,
+    "expectedYield": 0.015,
+    "totalFee": 0.0001,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://kbam.co.kr/insights/retirement-pension-safe-asset-samsung-sk-hynix-etf",
+      "https://etfshopping.com/etf/0162Z0",
+      "https://www.riseetf.co.kr/prod/finderDetail/44K1"
+    ],
+    "notes": "KAP 삼성전자SK하이닉스채권혼합50 지수. 총보수 연 0.01%(KB 자료), TER ~0.02%. 분배빈도·분배율 추정.",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "미확인",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "kodex-samsung-bond-mixed",
+    "name": "KODEX 삼성전자채권혼합",
+    "ticker": "448330",
+    "listing": "KR",
+    "category": "채권혼합",
+    "pensionClass": "safe",
+    "equityRatio": 0.3,
+    "taxableGainRatio": 0.7,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.045,
+    "expectedYield": 0.02,
+    "totalFee": 0.0007,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7448330001",
+      "https://www.samsungfund.com/upload/kodex/newsroom/20260504180717732.pdf",
+      "https://news.mtn.co.kr/news-detail/2022112909460033982"
+    ],
+    "notes": "구 KODEX 삼성전자 채권혼합Wise. Wise 삼성전자 채권혼합 지수: 삼성전자 30% + 국내채권 70%(2026.5 삼성 자료). 총보수 0.07%(TER ~0.14%). 분배빈도·분배율 추정.",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "매월 15일(월중배당)",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": true,
+      "sources": [
+        "https://www.samsungfund.com/etf/lounge/notice-view.do?no=81333"
+      ]
+    }
+  },
+  {
+    "id": "kodex-aggregate-bond-aa-active",
+    "name": "KODEX 종합채권(AA-이상)액티브",
+    "ticker": "273130",
+    "listing": "KR",
+    "category": "채권",
+    "pensionClass": "safe",
+    "equityRatio": 0,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.03,
+    "expectedYield": 0.03,
+    "totalFee": 0.0005,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7273130005",
+      "https://etfshopping.com/etf/273130"
+    ],
+    "notes": "총보수 0.045~0.07% 상충(etfshopping 0.045%, TER ~0.06%); 0.05% 사용. 분배빈도 추정. 기대수익 = 국내 종합채권 YTM ~3% 가정.",
+    "distributionMonths": [
+      1,
+      4,
+      7,
+      10
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "미확인",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "ace-us-30y-ust-active-h",
+    "name": "ACE 미국30년국채액티브(H)",
+    "ticker": "453850",
+    "listing": "KR",
+    "category": "채권",
+    "pensionClass": "safe",
+    "equityRatio": 0,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.04,
+    "expectedYield": 0.041,
+    "totalFee": 0.0005,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7453850000",
+      "https://etfshopping.com/etf/453850/dividend"
+    ],
+    "notes": "환헤지. 월배당, 최근1년 분배율 ~4.0-4.2%. 총보수 미확정(TER 0.11%, tradingview 0.05%) → 0.05% 추정. 환헤지비용(한미 금리차) 수익률 차감 고려 필요.",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "미확인",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "tiger-short-msb",
+    "name": "TIGER 단기통안채",
+    "ticker": "157450",
+    "listing": "KR",
+    "category": "금리형",
+    "pensionClass": "safe",
+    "equityRatio": 0,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "none",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.027,
+    "expectedYield": 0,
+    "totalFee": 0.0009,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7157450008",
+      "https://etfshopping.com/etf/157450"
+    ],
+    "notes": "KIS MSB 6M 총수익지수. 총보수 0.09%(funetf), TER ~0.11%. 분배 거의 없음(재투자형) 추정.",
+    "distributionSchedule": {
+      "recordDayRule": "분배 없음(재투자) - 미확인",
+      "payDayRule": "",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "kodex-short-bond-plus",
+    "name": "KODEX 단기채권PLUS",
+    "ticker": "214980",
+    "listing": "KR",
+    "category": "금리형",
+    "pensionClass": "safe",
+    "equityRatio": 0,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "none",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.028,
+    "expectedYield": 0,
+    "totalFee": 0.0015,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.samsungfund.com/sheet/20260907/2ETF48_20260831.pdf",
+      "https://etfshopping.com/etf/214980"
+    ],
+    "notes": "총보수 0.15%(삼성 2026.8 자료), TER ~0.17%. 분배 빈도 추정(none).",
+    "distributionSchedule": {
+      "recordDayRule": "분배 없음(재투자) - 미확인",
+      "payDayRule": "",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "kodex-cd-rate-active",
+    "name": "KODEX CD금리액티브(합성)",
+    "ticker": "459580",
+    "listing": "KR",
+    "category": "금리형",
+    "pensionClass": "safe",
+    "equityRatio": 0,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "none",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.027,
+    "expectedYield": 0,
+    "totalFee": 0.0002,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=75493",
+      "https://www.funetf.co.kr/product/etf/view/KR7459580007"
+    ],
+    "notes": "합성총보수 0.0308%(운용0.011+판매0.001+신탁0.004+사무0.004+기타0.0108, 2026.4). 기타 제외 총보수 0.02%. 스왑 합성, 분배 없음(재투자형). 합성형이나 파생위험 40% 초과 아님으로 처리(연금 편입 가능 상품으로 알려짐).",
+    "distributionSchedule": {
+      "recordDayRule": "분배 없음(재투자) - 미확인",
+      "payDayRule": "",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "kodex-kofr-rate-active",
+    "name": "KODEX KOFR금리액티브(합성)",
+    "ticker": "423160",
+    "listing": "KR",
+    "category": "금리형",
+    "pensionClass": "safe",
+    "equityRatio": 0,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "none",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.026,
+    "expectedYield": 0,
+    "totalFee": 0.0005,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.samsungfund.com/etf/lounge/notice-view.do?no=80553",
+      "https://m.samsungfund.com/sheet/20250402/2ETFG6_20250331.pdf"
+    ],
+    "notes": "총보수 0.05%, 합성총보수 0.0594%(2026.10). 분배 없음. KOFR는 CD보다 약간 낮음.",
+    "distributionSchedule": {
+      "recordDayRule": "분배 없음(재투자) - 미확인",
+      "payDayRule": "",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "kodex-money-market-active",
+    "name": "KODEX 머니마켓액티브",
+    "ticker": "488770",
+    "listing": "KR",
+    "category": "금리형",
+    "pensionClass": "safe",
+    "equityRatio": 0,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "none",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.027,
+    "expectedYield": 0,
+    "totalFee": 0.0005,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7488770009",
+      "https://etfshopping.com/etf/488770"
+    ],
+    "notes": "총보수 ~0.05%(etfshopping). 초단기채·CP. 분배빈도 추정.",
+    "distributionSchedule": {
+      "recordDayRule": "분배 없음(재투자) - 미확인",
+      "payDayRule": "",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "tiger-money-market-active",
+    "name": "TIGER 머니마켓액티브",
+    "ticker": "0043B0",
+    "listing": "KR",
+    "category": "금리형",
+    "pensionClass": "safe",
+    "equityRatio": 0,
+    "taxableGainRatio": 1,
+    "isTR": false,
+    "distributionFreq": "none",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.027,
+    "expectedYield": 0,
+    "totalFee": 0.0004,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR70043B0000",
+      "https://etfshopping.com/etf/0043B0"
+    ],
+    "notes": "총보수 0.04%(funetf 2026.7), TER ~0.05%. 2025 상장. 분배빈도 추정.",
+    "distributionSchedule": {
+      "recordDayRule": "분배 없음(재투자) - 미확인",
+      "payDayRule": "",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "kodex-tdf2050-active",
+    "name": "KODEX TDF2050액티브",
+    "ticker": "434060",
+    "listing": "KR",
+    "category": "TDF",
+    "pensionClass": "risky",
+    "equityRatio": 0.8,
+    "taxableGainRatio": 0.9,
+    "isTR": false,
+    "distributionFreq": "none",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.072,
+    "expectedYield": 0.005,
+    "totalFee": 0.003,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": true,
+    "allowedAccounts": [
+      "taxable_kr",
+      "isa",
+      "pension_savings",
+      "dc_irp"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.funetf.co.kr/product/etf/view/KR7434060000",
+      "https://m.samsungfund.com/sheet/20250305/2ETFH2_20250228.pdf",
+      "https://etfshopping.com/etf/434060"
+    ],
+    "notes": "정식명 '적격TDF2050액티브'(적격TDF → 연금 안전자산 편입 가능, isTDF=true, 앱이 결정). 총보수 0.3%(2025.2), TER ~0.36%. 현재 주식 비중 미확인; 2050 빈티지 글라이드패스 ~0.8 추정. 재간접(해외 ETF 위주, 환노출) → taxableGainRatio 0.9 추정.",
+    "distributionSchedule": {
+      "recordDayRule": "분배 없음(재투자) - 미확인",
+      "payDayRule": "",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "voo",
+    "name": "Vanguard S&P 500 ETF",
+    "ticker": "VOO",
+    "listing": "US",
+    "category": "해외직투",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.08,
+    "expectedYield": 0.012,
+    "totalFee": 0.0003,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_us"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.wisesheets.io/etf"
+    ],
+    "notes": "보수 0.03%. 분배율 ~1.2% 추정.",
+    "distributionMonths": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "분기 말월 말경 ex-date (3/27, 6/26, 9/28, 12/21 예정)",
+      "payDayRule": "ex-date +2일 (6/26->6/30, 9/28->9/30)",
+      "asOf": "2026-12-13",
+      "verified": true,
+      "sources": [
+        "https://topdividendetfs.com/voo-etf-dividend-dates-2026",
+        "https://www.dividendvision.com/dividends/voo-dividend-calendar"
+      ]
+    }
+  },
+  {
+    "id": "qqq",
+    "name": "Invesco QQQ Trust",
+    "ticker": "QQQ",
+    "listing": "US",
+    "category": "해외직투",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.09,
+    "expectedYield": 0.005,
+    "totalFee": 0.0018,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_us"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.wisesheets.io/etf"
+    ],
+    "notes": "보수 0.18%(2025 구조 전환 후 0.20%→0.18% 인하로 알려짐, 1개 출처). 분배율 ~0.4-0.5%.",
+    "distributionMonths": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "분기 말월 ex-date (통상 셋째 월요일 전후)",
+      "payDayRule": "ex-date +약 4영업일",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "schd",
+    "name": "Schwab U.S. Dividend Equity ETF",
+    "ticker": "SCHD",
+    "listing": "US",
+    "category": "해외직투",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.075,
+    "expectedYield": 0.035,
+    "totalFee": 0.0006,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_us"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.bestetf.net/compare/SCHD-vs-SOXL",
+      "https://www.tipranks.com/compare-etfs/jepi-vs-schd"
+    ],
+    "notes": "보수 0.06%. 분배율 3.0-3.9% 출처별 상이 → 0.035.",
+    "distributionMonths": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "분기 말월 넷째 주 수요일경 ex-date (3/25, 6/24, 9/23, 12/9~10)",
+      "payDayRule": "ex-date +3영업일 (3/25->3/30, 6/24->6/29)",
+      "asOf": "2026-12-13",
+      "verified": true,
+      "sources": [
+        "https://topdividendetfs.com/schd-etf-2026-dividend-dates",
+        "https://stockanalysis.com/etf/schd/dividend"
+      ]
+    }
+  },
+  {
+    "id": "jepi",
+    "name": "JPMorgan Equity Premium Income ETF",
+    "ticker": "JEPI",
+    "listing": "US",
+    "category": "해외직투",
+    "pensionClass": "risky",
+    "equityRatio": 1,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.065,
+    "expectedYield": 0.08,
+    "totalFee": 0.0035,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_us"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.tipranks.com/compare-etfs/jepi-vs-schd",
+      "https://www.aol.com/articles/6-etfs-schd-does-better-132802452.html"
+    ],
+    "notes": "보수 0.35%. 분배율 ~8%. ELN 기반 커버드콜(주식 ~80-85%+ELN).",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "매월 첫 영업일 ex-date",
+      "payDayRule": "ex-date +약 4~6일 (12/1 ex -> 12/7 지급, JPM 2026 캘린더 월간 펀드 공통)",
+      "asOf": "2026-12-13",
+      "verified": true,
+      "sources": [
+        "https://snowball-analytics.com/public/asset/JEPI.US.USD/dividend-history",
+        "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/ca/en/supplemental/jpmorgan-exchange-traded-fund-trust-dividend-calendar-for-2026.pdf"
+      ]
+    }
+  },
+  {
+    "id": "tlt",
+    "name": "iShares 20+ Year Treasury Bond ETF",
+    "ticker": "TLT",
+    "listing": "US",
+    "category": "해외직투",
+    "pensionClass": "safe",
+    "equityRatio": 0,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.045,
+    "expectedYield": 0.049,
+    "totalFee": 0.0015,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_us"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.ishares.com/us/products/239454/TLT"
+    ],
+    "notes": "보수 0.15%. 30일 SEC 5.40%, 12M trailing 4.90%(2026.11). 듀레이션 ~14.7. pensionClass는 의미 없음(taxable_us 전용).",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "매월 첫 영업일 ex-date",
+      "payDayRule": "ex-date +약 4영업일",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "sgov",
+    "name": "iShares 0-3 Month Treasury Bond ETF",
+    "ticker": "SGOV",
+    "listing": "US",
+    "category": "해외직투",
+    "pensionClass": "safe",
+    "equityRatio": 0,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "monthly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.037,
+    "expectedYield": 0.036,
+    "totalFee": 0.0009,
+    "isLeveraged": false,
+    "derivativeRiskOver40": false,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_us"
+    ],
+    "asOf": "2026-12-13",
+    "verified": true,
+    "sources": [
+      "https://www.ishares.com/SGOV"
+    ],
+    "notes": "보수 0.09%(공시). 30일 SEC 3.89%, 12M trailing 3.62%(2026.11).",
+    "distributionMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "매월 첫 영업일 ex-date",
+      "payDayRule": "ex-date +약 4영업일",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  },
+  {
+    "id": "soxl",
+    "name": "Direxion Daily Semiconductor Bull 3X Shares",
+    "ticker": "SOXL",
+    "listing": "US",
+    "category": "해외직투",
+    "pensionClass": "excluded",
+    "equityRatio": 1,
+    "taxableGainRatio": 0,
+    "isTR": false,
+    "distributionFreq": "quarterly",
+    "taxFreeRatio": 0,
+    "expectedReturn": 0.06,
+    "expectedYield": 0.001,
+    "totalFee": 0.0075,
+    "isLeveraged": true,
+    "derivativeRiskOver40": true,
+    "isTDF": false,
+    "allowedAccounts": [
+      "taxable_us"
+    ],
+    "asOf": "2026-12-13",
+    "verified": false,
+    "sources": [
+      "https://www.bestetf.net/compare/SOXL-vs-SCHD"
+    ],
+    "notes": "3배 레버리지(일간). 순보수 0.75%(총보수 ~0.9%). equityRatio 1(명목 노출은 3배, isLeveraged로 표시). 변동성 감쇠로 장기 기대수익 낮게 가정(0.06, 매우 불확실).",
+    "distributionMonths": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "distributionSchedule": {
+      "recordDayRule": "분기 말월 ex-date (추정)",
+      "payDayRule": "미확인",
+      "asOf": "2026-12-13",
+      "verified": false,
+      "sources": []
+    }
+  }
+]
