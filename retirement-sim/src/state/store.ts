@@ -76,21 +76,40 @@ export const useSimStore = create<SimState>()((set) => {
 
 // 변경 시 500ms 디바운스 저장 (UI 레이어: 타이머/Date 허용)
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
-useSimStore.subscribe((state, prev) => {
-  if (state.scenario === prev.scenario) return;
+
+function saveNow(): void {
   const storage = getStorage();
   if (!storage) return;
+  try {
+    saveScenario(storage, useSimStore.getState().scenario);
+    useSimStore.setState({ lastSavedAt: Date.now() });
+  } catch {
+    /* 저장 실패(용량/권한)는 무시 */
+  }
+}
+
+/** 대기 중인 디바운스 저장이 있으면 즉시 실행한다. */
+export function flushPendingSave(): void {
+  if (saveTimer === undefined) return;
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  saveNow();
+}
+
+useSimStore.subscribe((state, prev) => {
+  if (state.scenario === prev.scenario) return;
+  if (!getStorage()) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try {
-      const sc = useSimStore.getState().scenario;
-      saveScenario(storage, sc);
-      useSimStore.setState({ lastSavedAt: Date.now() });
-    } catch {
-      /* 저장 실패(용량/권한)는 무시 */
-    }
+    saveTimer = undefined;
+    saveNow();
   }, SAVE_DELAY_MS);
 });
+
+// 탭 닫기/이동 시 마지막 변경을 잃지 않도록 즉시 저장 (브라우저 환경에서만)
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('pagehide', flushPendingSave);
+}
 
 export function useSimulation() {
   const scenario = useSimStore((s) => s.scenario);

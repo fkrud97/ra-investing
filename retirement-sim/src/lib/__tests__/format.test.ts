@@ -18,4 +18,22 @@ describe('format', () => {
     expect(formatPct(0.5, 0)).toBe('50%');
     expect(formatPct(-0.012, 2)).toBe('-1.20%');
   });
+  it('formatKrw decides the unit after rounding', () => {
+    expect(formatKrw(99_999_999)).toBe('1.0억');
+    expect(formatKrw(99_994_999)).toBe('9,999만');
+    expect(formatKrw(9_999.6)).toBe('1만');
+    expect(formatKrw(9_999.4)).toBe('9,999원');
+    expect(formatKrw(-99_999_999)).toBe('-1.0억');
+    expect(formatKrw(-9_999.6)).toBe('-1만');
+  });
+  it('formatKrw never prints a negative zero', () => {
+    expect(formatKrw(-0.4)).toBe('0원');
+    expect(formatKrw(-0)).toBe('0원');
+    expect(formatKrw(-0.6)).toBe('-1원');
+  });
+  it('formatPct never prints a negative zero', () => {
+    expect(formatPct(-0.0001)).toBe('0.0%');
+    expect(formatPct(-0.004, 0)).toBe('0%');
+    expect(formatPct(-0.0006)).toBe('-0.1%');
+  });
 });
