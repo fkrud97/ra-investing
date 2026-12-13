@@ -110,6 +110,11 @@ useSimStore.subscribe((state, prev) => {
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('pagehide', flushPendingSave);
 }
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushPendingSave();
+  });
+}
 
 export function useSimulation() {
   const scenario = useSimStore((s) => s.scenario);

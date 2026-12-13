@@ -38,12 +38,16 @@ export function Layout({ tabs, activeId, onSelect, children }: Props) {
 
   const onImport = async (file: File | undefined) => {
     if (!file) return;
-    const r = importScenarioJson(await file.text());
-    if (r.ok) {
-      useSimStore.getState().replaceScenario(r.scenario);
-      setImportError(null);
-    } else {
-      setImportError(r.error);
+    try {
+      const r = importScenarioJson(await file.text());
+      if (r.ok) {
+        useSimStore.getState().replaceScenario(r.scenario);
+        setImportError(null);
+      } else {
+        setImportError(r.error);
+      }
+    } catch (e) {
+      setImportError(e instanceof Error ? `파일을 읽을 수 없습니다: ${e.message}` : '파일을 읽을 수 없습니다.');
     }
     if (fileRef.current) fileRef.current.value = '';
   };
@@ -123,7 +127,7 @@ export function Layout({ tabs, activeId, onSelect, children }: Props) {
               role="tab"
               id={`tab-${t.id}`}
               aria-selected={selected}
-              aria-controls={`panel-${t.id}`}
+              aria-controls={selected ? `panel-${t.id}` : undefined}
               tabIndex={selected ? 0 : -1}
               className={`-mb-px cursor-pointer border-b-2 px-3 py-2 text-sm ${
                 selected
@@ -139,8 +143,10 @@ export function Layout({ tabs, activeId, onSelect, children }: Props) {
         })}
       </div>
 
-      <main role="tabpanel" id={`panel-${activeId}`} aria-labelledby={`tab-${activeId}`} tabIndex={0}>
-        {children}
+      <main>
+        <div role="tabpanel" id={`panel-${activeId}`} aria-labelledby={`tab-${activeId}`} tabIndex={0}>
+          {children}
+        </div>
       </main>
     </div>
   );

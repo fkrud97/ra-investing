@@ -90,4 +90,27 @@ describe('App shell', () => {
     expect(await screen.findByText(/가져오기 실패/)).toBeInTheDocument();
     expect(useSimStore.getState().scenario).toBe(before);
   });
+
+  it('keeps the main landmark around the tabpanel and only the selected tab has aria-controls', () => {
+    render(<App />);
+    const main = screen.getByRole('main');
+    expect(within(main).getByRole('tabpanel')).toBeInTheDocument();
+    const tabs = screen.getAllByRole('tab');
+    for (const t of tabs) {
+      const sel = t.getAttribute('aria-selected') === 'true';
+      if (sel) expect(document.getElementById(t.getAttribute('aria-controls') ?? '')).not.toBeNull();
+      else expect(t).not.toHaveAttribute('aria-controls');
+    }
+  });
+
+  it('shows the error banner when the file cannot be read', async () => {
+    render(<App />);
+    const file = new File(['x'], 'a.json', { type: 'application/json' });
+    Object.defineProperty(file, 'text', { value: () => Promise.reject(new Error('boom')) });
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText('시나리오 가져오기'), { target: { files: [file] } });
+    });
+    expect(await screen.findByText(/가져오기 실패/)).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('boom');
+  });
 });
