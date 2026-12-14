@@ -25,7 +25,7 @@ export const INDEX_CHOICES: IndexChoice[] = [
   { key: 'kr-treasury-3y', label: '국고채3년', group: '채권·안전', krEtfId: 'kodex-treasury-3y', usEtfId: null },
   { key: 'kr-treasury-10y', label: '국고채10년', group: '채권·안전', krEtfId: 'kodex-treasury-10y-active', usEtfId: null },
   { key: 'us-treasury-30y', label: '미국채 장기(30년)', group: '채권·안전', krEtfId: 'ace-us-30y-ust-active-h', usEtfId: 'tlt' },
-  { key: 'agg-bond', label: '종합채권(AA-이상)', group: '채권·안전', krEtfId: 'kodex-aggregate-bond-aa-active', usEtfId: 'bnd' },
+  { key: 'agg-bond', label: '종합채권(AA-이상)', group: '채권·안전', krEtfId: 'kodex-aggregate-bond-aa-active', usEtfId: null },
   { key: 'bond-mixed50', label: '채권혼합50', group: '채권·안전', krEtfId: 'kodex-200-ust-mixed50', usEtfId: null },
   { key: 'tdf', label: 'TDF(2050)', group: '채권·안전', krEtfId: 'kodex-tdf2050-active', usEtfId: null },
 ];

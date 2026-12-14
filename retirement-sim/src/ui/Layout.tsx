@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { exportScenarioJson, importScenarioJson } from '../state/persistence';
 import { useSimStore } from '../state/store';
 import { formatKrw } from '../lib/format';
@@ -50,6 +50,16 @@ export function Layout({ tabs, activeId, onSelect, children }: Props) {
   const lastSavedAt = useSimStore((s) => s.lastSavedAt);
   const [importError, setImportError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  // 파일 선택 창을 취소해도 포커스가 사라지지 않도록 더보기 버튼으로 되돌린다.
+  useEffect(() => {
+    const input = fileRef.current;
+    if (!input) return;
+    const onCancel = () => menuButtonRef.current?.focus();
+    input.addEventListener('cancel', onCancel);
+    return () => input.removeEventListener('cancel', onCancel);
+  }, []);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const onImport = async (file: File | undefined) => {
@@ -66,6 +76,7 @@ export function Layout({ tabs, activeId, onSelect, children }: Props) {
       setImportError(e instanceof Error ? `파일을 읽을 수 없습니다: ${e.message}` : '파일을 읽을 수 없습니다.');
     }
     if (fileRef.current) fileRef.current.value = '';
+    menuButtonRef.current?.focus();
   };
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
@@ -93,10 +104,11 @@ export function Layout({ tabs, activeId, onSelect, children }: Props) {
               <ScenarioChips />
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <span className="hidden text-[0.8125rem] text-[var(--text-secondary)] sm:inline" aria-live="polite">
+              <span className="text-[0.75rem] text-[var(--text-secondary)] sm:text-[0.8125rem]" aria-live="polite">
                 {lastSavedAt === null ? '자동 저장' : `저장됨 ${formatTime(lastSavedAt)}`}
               </span>
               <MoreMenu
+                buttonRef={menuButtonRef}
                 note="앱 데이터를 지우면 시나리오가 사라집니다. JSON으로 백업해 두세요."
                 actions={[
                   {

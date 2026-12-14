@@ -1,20 +1,23 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 
 export interface MenuAction { id: string; label: string; onSelect(): void; /** 실행 후 메뉴 버튼으로 포커스를 돌릴지(기본 true) */ returnFocus?: boolean }
 
 interface Props {
   actions: MenuAction[];
   note?: string;
+  /** 바깥(예: 파일 선택 후)에서 메뉴 버튼으로 포커스를 돌릴 때 쓰는 ref */
+  buttonRef?: RefObject<HTMLButtonElement | null>;
 }
 
 /** 머리의 "더보기(⋯)" 메뉴 버튼. WAI-ARIA menu button 패턴: 화살표·Home/End 이동, Esc 닫고 포커스 복귀, 바깥 클릭 닫기. */
-export function MoreMenu({ actions, note }: Props) {
+export function MoreMenu({ actions, note, buttonRef: externalRef }: Props) {
   const [open, setOpen] = useState(false);
   const [initial, setInitial] = useState<'first' | 'last'>('first');
   const menuId = useId();
   const noteId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const ownRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = externalRef ?? ownRef;
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const close = (focusButton: boolean) => {

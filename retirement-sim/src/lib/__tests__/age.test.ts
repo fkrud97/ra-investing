@@ -32,3 +32,11 @@ describe('manAge (만 나이 at the 1st of the start month)', () => {
     expect(birthYearOf('nope')).toBeNull();
   });
 });
+
+describe('manAge bounds', () => {
+  it('returns null for an implausible age above INPUT_BOUNDS.age.max (typo like 0991)', () => {
+    expect(manAge('0991-06-15', 2027, 1)).toBeNull();
+    expect(manAge('1900-01-01', 2027, 1)).toBeNull();
+    expect(manAge('1907-01-02', 2027, 1)).toBe(119);
+  });
+});

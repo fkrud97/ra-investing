@@ -11,7 +11,7 @@ import { EtfSchema } from '../../engine/schema';
 import { RECOMMENDATIONS } from '../recommendations';
 import { manAge } from '../../lib/age';
 
-const IDS = `tiger-us-nasdaq100, tiger-us-sp500, kodex-us-sp500, tiger-us-dividend-dowjones, sol-us-dividend-dowjones, tiger-us-phil-semicon, kodex-200, rise-large-high-div10-tr, sol-korea-high-div, kodex-us-div-covered-call-active, kodex-200-target-weekly-cc, kodex-fin-high-div-top10-target-weekly-cc, kodex-200-ust-mixed50, ace-us-sp500-ust-mixed50-active, ace-us-nasdaq100-ust-mixed50-active, tiger-us-tech-top10-bond-mixed, tiger-us-sp500-ust-mixed50, kodex-samsung-skhynix-bond-mixed50, rise-samsung-skhynix-bond-mixed50, kodex-samsung-bond-mixed, kodex-aggregate-bond-aa-active, ace-us-30y-ust-active-h, tiger-short-msb, kodex-short-bond-plus, kodex-cd-rate-active, kodex-kofr-rate-active, kodex-money-market-active, tiger-money-market-active, kodex-tdf2050-active, voo, qqq, schd, jepi, tlt, sgov, soxl, kodex-kosdaq150, kodex-treasury-3y, kodex-treasury-10y-active, vti, spy, qqqm, ivv, jepq, bnd`
+const IDS = `tiger-us-nasdaq100, tiger-us-sp500, kodex-us-sp500, tiger-us-dividend-dowjones, sol-us-dividend-dowjones, tiger-us-phil-semicon, kodex-200, rise-large-high-div10-tr, sol-korea-high-div, kodex-us-div-covered-call-active, kodex-200-target-weekly-cc, kodex-fin-high-div-top10-target-weekly-cc, kodex-200-ust-mixed50, ace-us-sp500-ust-mixed50-active, ace-us-nasdaq100-ust-mixed50-active, tiger-us-tech-top10-bond-mixed, tiger-us-sp500-ust-mixed50, kodex-samsung-skhynix-bond-mixed50, rise-samsung-skhynix-bond-mixed50, kodex-samsung-bond-mixed, kodex-aggregate-bond-aa-active, ace-us-30y-ust-active-h, tiger-short-msb, kodex-short-bond-plus, kodex-cd-rate-active, kodex-kofr-rate-active, kodex-money-market-active, tiger-money-market-active, kodex-tdf2050-active, voo, qqq, schd, jepi, tlt, sgov, soxl, kodex-kosdaq150, kodex-treasury-3y, kodex-treasury-10y-active, spy, ivv, jepq`
   .split(',').map((s) => s.trim());
 
 const reg = REGULATION_PRESETS.find((r) => r.id === 'current-2026-12')!;
@@ -44,10 +44,9 @@ describe('ETF presets', () => {
       expect(effectiveClass(g(id), reg)).toBe('safe');
       expect(canHold(g(id), 'dc_irp').ok).toBe(true);
     }
-    expect(g('bnd').pensionClass).toBe('safe');
-    for (const id of ['vti', 'spy', 'qqqm', 'ivv', 'jepq']) expect(g(id).pensionClass).toBe('risky');
-    for (const id of ['vti', 'spy', 'qqqm', 'ivv', 'jepq', 'bnd']) expect(canHold(g(id), 'taxable_us').ok).toBe(true);
-    const unverified = ['kodex-kosdaq150', 'kodex-treasury-3y', 'kodex-treasury-10y-active', 'vti', 'spy', 'qqqm', 'ivv', 'bnd'];
+    for (const id of ['spy', 'ivv', 'jepq']) expect(g(id).pensionClass).toBe('risky');
+    for (const id of ['spy', 'ivv', 'jepq']) expect(canHold(g(id), 'taxable_us').ok).toBe(true);
+    const unverified = ['kodex-kosdaq150', 'kodex-treasury-3y', 'kodex-treasury-10y-active', 'spy', 'ivv'];
     for (const id of unverified) expect(g(id).verified).toBe(false);
     expect(g('jepq').verified).toBe(true);
     expect(g('jepq').distributionSchedule?.verified).toBe(false);
@@ -55,7 +54,8 @@ describe('ETF presets', () => {
       expect(g(id).asOf).toBe('2026-12-14');
       expect(g(id).notes).toMatch(/가정/);
     }
-    expect(g('qqqm').totalFee).toBe(0.0015);
+    // VTI·QQQM·BND: 리서치의 출처가 다른 운용사 페이지(t-rowe-price)뿐이라 제외(출처 있는 값만 추가)
+    for (const id of ['vti', 'qqqm', 'bnd']) expect(ETF_PRESETS.some((e) => e.id === id)).toBe(false);
     expect(g('kodex-treasury-10y-active').totalFee).toBe(0.000286);
   });
   it('soxl excluded and leveraged', () => {

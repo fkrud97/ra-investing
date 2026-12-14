@@ -92,6 +92,22 @@ describe('App shell', () => {
     expect(useSimStore.getState().scenario).toBe(before);
   });
 
+  it('returns focus to the 더보기 button after a file is chosen for import', async () => {
+    render(<App />);
+    const input = screen.getByLabelText('시나리오 가져오기');
+    const file = new File(['{ not json'], 'bad.json', { type: 'application/json' });
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file] } });
+    });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /더보기/ }));
+  });
+
+  it('keeps the save status visible on small screens (not display:none)', () => {
+    render(<App />);
+    const status = screen.getByText(/자동 저장|저장됨/);
+    expect(status.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+  });
+
   it('rejects importing an out-of-range scenario (endAge 1e7) and keeps the state', async () => {
     render(<App />);
     const before = useSimStore.getState().scenario;

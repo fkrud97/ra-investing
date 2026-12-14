@@ -1,5 +1,7 @@
 /** 생년월일(YYYY-MM-DD) → 만 나이. 엔진에서는 Date를 쓰지 않으므로 날짜 계산은 여기(lib)에서 한다. */
 
+import { INPUT_BOUNDS } from '../engine';
+
 export interface Ymd { y: number; m: number; d: number }
 
 const isLeap = (y: number): boolean => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
@@ -29,7 +31,8 @@ export function manAgeOn(birthDate: string, ry: number, rm: number, rd: number):
   const bDay = b.m === 2 && b.d === 29 && !isLeap(ry) ? 28 : b.d;
   const passed = rm > b.m || (rm === b.m && rd >= bDay);
   const age = ry - b.y - (passed ? 0 : 1);
-  return age < 0 ? null : age;
+  // 오타(예: 0991년생)로 터무니없는 나이가 숨은 currentAge에 들어가지 않도록 입력 범위 밖이면 null
+  return age < 0 || age > INPUT_BOUNDS.age.max ? null : age;
 }
 
 /** 시뮬레이션 시작 월 1일(startYear-startMonth-01) 기준 만 나이. */

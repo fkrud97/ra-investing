@@ -37,8 +37,9 @@ describe('HoldingsEditor: 대표 지수 선택', () => {
     const k200 = option(sel, /^코스피200/);
     expect(k200.disabled).toBe(true);
     expect(k200.textContent).toMatch(/해외직투 계좌용 대표 ETF 없음/);
-    fireEvent.change(sel, { target: { value: option(sel, /^종합채권/).value } });
-    expect(last).toEqual([{ etfId: 'bnd', weight: 1 }]);
+    expect(option(sel, /^종합채권/).disabled).toBe(true);
+    fireEvent.change(sel, { target: { value: option(sel, /^미국채 장기/).value } });
+    expect(last).toEqual([{ etfId: 'tlt', weight: 1 }]);
   });
 
   it('disables a choice whose mapped ETF fails canHold for the account, showing the reason', () => {
