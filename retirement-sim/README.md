@@ -105,3 +105,19 @@ npm run lint      # eslint .
 ## 면책
 
 이 도구는 교육·참고용 개인 도구이며 **투자 자문도 세무 자문도 아닙니다**. 세율·한도는 기준일(2026-12-13) 시점에 확인한 값이며 변경될 수 있습니다. 실제 투자·세무 결정 전에는 최신 법령과 전문가를 통해 확인하세요. 결과는 기대수익률 가정에 기반한 결정론적 추정치이며 실제 수익을 보장하지 않습니다.
+
+## Android 앱(APK, 사이드로드용)
+
+웹앱을 [Capacitor](https://capacitorjs.com) 9로 감싼 Android 프로젝트가 `android/` 에 있습니다. 웹앱 코드는 그대로이며, 앱은 빌드된 `dist/` 를 WebView(`https://localhost`)로 띄웁니다. 시나리오 저장은 웹과 같은 LocalStorage(키 `ra-retire-sim:v1`)를 쓰며, Capacitor WebView 는 DOM Storage 가 켜져 있어 앱을 다시 열어도 유지됩니다(앱 데이터 삭제·제거 시 사라지므로 중요한 시나리오는 “내보내기”로 JSON 백업).
+
+필요한 것: Node 24 이상(Capacitor CLI 요구), JDK 21, Android SDK(platform `android-37.0`, build-tools 36/37). Android Studio 를 설치하면 SDK 가 함께 설치됩니다.
+
+```bash
+cd retirement-sim
+npm ci
+# android/local.properties 에 sdk.dir=<Android SDK 경로> (또는 ANDROID_HOME 환경변수)
+npm run android:apk      # = 웹 빌드 → cap sync android → gradlew assembleDebug
+# 결과: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+디버그 서명 APK 이므로 폰에서 “출처를 알 수 없는 앱 설치”를 허용해야 설치됩니다. 스토어 배포용(릴리스 서명)은 설정하지 않았습니다. APK 파일은 저장소에 커밋하지 않습니다.

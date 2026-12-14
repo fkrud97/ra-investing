@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint';
 const PURE_FILES = ['src/engine/**/*.ts', 'src/config/**/*.ts'];
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules'] },
+  { ignores: ['dist', 'node_modules', 'android'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
