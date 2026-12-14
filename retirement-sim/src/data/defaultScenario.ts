@@ -1,11 +1,11 @@
 import type { Scenario } from '../engine';
 
-/** 예시(가정값) 시나리오. UI에서 "예시"로 표시한다. */
+/** 예시(가정값) 시나리오. UI에서 "예시"로 표시한다. 물가·연봉·적립 증액률·퇴직소득세율은 data/recommendations 추천값(가정). */
 export const defaultScenario: Scenario = {
   schemaVersion: 1,
   profile: {
     currentAge: 35, retirementAge: 60, pensionStartAge: 60, endAge: 95,
-    annualSalary: 60_000_000, salaryGrowth: 0.03, inflation: 0.025, contributionGrowth: 0.02,
+    annualSalary: 60_000_000, salaryGrowth: 0.03, inflation: 0.02, contributionGrowth: 0.03,
     otherMonthlyIncomeReal: 1_000_000, startYear: 2027, startMonth: 1,
   },
   accounts: [
@@ -38,7 +38,7 @@ export const defaultScenario: Scenario = {
   ],
   options: {
     reinvestDistributions: true, reinvestTaxRefund: true, refundTargetAccountId: 'pension-savings',
-    harvestUsGainsAnnually: true, lifeAnnuity: false, retirementIncomeTaxRate: 0.05,
+    harvestUsGainsAnnually: true, lifeAnnuity: false, retirementIncomeTaxRate: 0.04,
     targetMonthlyWithdrawalReal: 3_000_000, showReal: true,
   },
   regulationId: 'current-2026-12',
