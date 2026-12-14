@@ -11,7 +11,7 @@ describe('recommendations', () => {
     expect(RECOMMENDATIONS.endAge.conservativeValue).toBe(95);
     expect(RECOMMENDATIONS.inflation.value).toBe(0.02);
     expect(RECOMMENDATIONS.salaryGrowth.value).toBe(0.03);
-    expect(RECOMMENDATIONS.contributionGrowth.value).toBe(0.03);
+    expect(RECOMMENDATIONS.contributionGrowth.value).toBe(0.02);
     expect(RECOMMENDATIONS.retirementIncomeTaxRate.value).toBe(0.04);
   });
 

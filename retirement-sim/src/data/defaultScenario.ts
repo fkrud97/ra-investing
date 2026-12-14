@@ -6,7 +6,7 @@ export const defaultScenario: Scenario = {
   profile: {
     birthDate: '1991-06-15', currentAge: 35, // 2027-01-01 기준 만 35세
     retirementAge: 60, pensionStartAge: 60, endAge: 95,
-    annualSalary: 60_000_000, salaryGrowth: 0.03, inflation: 0.02, contributionGrowth: 0.03,
+    annualSalary: 60_000_000, salaryGrowth: 0.03, inflation: 0.02, contributionGrowth: 0.02,
     otherMonthlyIncomeReal: 1_000_000, startYear: 2027, startMonth: 1,
   },
   accounts: [

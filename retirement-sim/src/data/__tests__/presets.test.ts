@@ -105,11 +105,8 @@ describe('default scenario', () => {
     const r = simulate(defaultScenario, ETF_PRESETS);
     expect(performance.now() - t).toBeLessThan(1500);
     expect(r.errors).toEqual([]);
-    // v2: 적립 증액률 3%(추천값)로 ISA 월 100만 원이 2045년(만 53세)에 연 2,000만 원 한도에, 연금 합산이
-    // 2048년에 연 1,800만 원 한도에 닿는다. 그 전에는 한도 경고가 없어야 한다.
-    const limits = r.warnings.filter((w) => w.code === 'ISA_LIMIT' || w.code === 'PENSION_LIMIT');
-    expect(Math.min(...limits.filter((w) => w.code === 'ISA_LIMIT').map((w) => w.year!))).toBe(2045);
-    expect(Math.min(...limits.filter((w) => w.code === 'PENSION_LIMIT').map((w) => w.year!))).toBe(2048);
+    // 기본 시나리오(적립 증액률 2% = 물가 연동)는 ISA·연금 납입 한도에 닿지 않는다.
+    expect(r.warnings.filter((w) => w.code === 'ISA_LIMIT' || w.code === 'PENSION_LIMIT')).toEqual([]);
     t = performance.now();
     solveMaxWithdrawal(defaultScenario, ETF_PRESETS);
     expect(performance.now() - t).toBeLessThan(5000);

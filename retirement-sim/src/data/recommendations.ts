@@ -80,9 +80,9 @@ export const RECOMMENDATIONS: Record<RecommendationKey, Recommendation> = {
     asOf: AS_OF, verified: false, isAssumption: true,
   },
   contributionGrowth: {
-    label: '적립 증액률', value: 0.03,
-    basis: '공식 근거 없음 — 연봉 상승률(3%)에 맞춘 가정.',
-    detail: '적립액을 임금 상승에 맞춰 늘린다고 가정합니다. 물가(2%)에 맞추는 것도 대안입니다.',
+    label: '적립 증액률', value: 0.02,
+    basis: '공식 근거 없음 — 물가상승률(2%)에 맞춰 실질 적립액을 유지하는 가정.',
+    detail: '적립액을 물가만큼 늘려 실질 금액을 유지한다고 가정합니다. 연봉 상승률(3%)에 맞추면 기본 계좌 구성에서 ISA(2045년)·연금(2048년) 연 납입 한도에 닿아 초과분이 적립되지 않습니다.',
     sources: [],
     asOf: AS_OF, verified: false, isAssumption: true,
   },
