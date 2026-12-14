@@ -7,6 +7,7 @@ import {
   buildEtfMap, compareScenarios, solveMaxWithdrawal, validateScenario,
   type Account, type AccountKind, type Etf, type Options, type Profile, type RegulationConfig, type Scenario,
 } from '../engine';
+import { manAge } from '../lib/age';
 import { loadScenario, saveScenario } from './persistence';
 
 const SAVE_DELAY_MS = 500;
@@ -55,13 +56,31 @@ function removeAccountRefs(s: Scenario, id: string): Scenario {
   return { ...s, accounts, options };
 }
 
+/** 생년월일이 유효하면 currentAge를 시작 월 1일 기준 만 나이로 맞춘다(엔진은 currentAge만 쓴다). */
+function syncAge(p: Profile): Profile {
+  if (p.birthDate === undefined) return p;
+  const age = manAge(p.birthDate, p.startYear, p.startMonth);
+  return age === null || age === p.currentAge ? p : { ...p, currentAge: age };
+}
+
+const withSyncedAge = (s: Scenario): Scenario => {
+  const profile = syncAge(s.profile);
+  return profile === s.profile ? s : { ...s, profile };
+};
+
 export const useSimStore = create<SimState>()((set) => {
   const patch = (f: (s: Scenario) => Scenario) => set((st) => ({ scenario: f(st.scenario) }));
   const storage = getStorage();
   return {
-    scenario: (storage && loadScenario(storage)) ?? defaultScenario,
+    scenario: withSyncedAge((storage && loadScenario(storage)) ?? defaultScenario),
     lastSavedAt: null,
-    setProfile: (p) => patch((s) => ({ ...s, profile: { ...s.profile, ...p } })),
+    setProfile: (p) =>
+      patch((s) => {
+        const profile = { ...s.profile, ...p };
+        if ('birthDate' in p && p.birthDate === undefined) delete profile.birthDate;
+        const dateChanged = 'birthDate' in p || 'startYear' in p || 'startMonth' in p;
+        return { ...s, profile: dateChanged ? syncAge(profile) : profile };
+      }),
     setOptions: (o) => patch((s) => ({ ...s, options: { ...s.options, ...o } })),
     upsertAccount: (a) => patch((s) => ({ ...s, accounts: upsertById(s.accounts, a) })),
     removeAccount: (id) => patch((s) => removeAccountRefs(s, id)),
@@ -87,7 +106,7 @@ export const useSimStore = create<SimState>()((set) => {
         delete etfOverrides[id];
         return { ...s, etfOverrides, customEtfs: s.customEtfs.filter((e) => e.id !== id) };
       }),
-    replaceScenario: (s) => set({ scenario: s }),
+    replaceScenario: (s) => set({ scenario: withSyncedAge(s) }),
     resetToDefault: () => set({ scenario: defaultScenario }),
   };
 });

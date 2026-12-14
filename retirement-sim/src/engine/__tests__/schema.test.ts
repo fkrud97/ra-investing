@@ -23,6 +23,14 @@ function makeScenario(): Scenario {
 }
 
 describe('schema', () => {
+  it('profile.birthDate is optional: old saves without it load, YYYY-MM-DD round-trips, other formats are rejected', () => {
+    const s = makeScenario();
+    expect(parseScenario(JSON.parse(JSON.stringify(s))).ok).toBe(true);
+    const withBirth = { ...s, profile: { ...s.profile, birthDate: '1991-06-15' } };
+    expect(parseScenario(JSON.parse(JSON.stringify(withBirth)))).toEqual({ ok: true, scenario: withBirth });
+    expect(parseScenario({ ...s, profile: { ...s.profile, birthDate: '1991/06/15' } }).ok).toBe(false);
+    expect(parseScenario({ ...s, profile: { ...s.profile, birthDate: '1991/06/15' } }, { bounds: false }).ok).toBe(false);
+  });
   it('round-trips a scenario', () => {
     const s = makeScenario();
     expect(parseScenario(JSON.parse(JSON.stringify(s)))).toEqual({ ok: true, scenario: s });

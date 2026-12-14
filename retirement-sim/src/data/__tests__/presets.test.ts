@@ -9,6 +9,7 @@ import { ETF_PRESETS } from '../presets';
 import raw from '../etfPresets.json';
 import { EtfSchema } from '../../engine/schema';
 import { RECOMMENDATIONS } from '../recommendations';
+import { manAge } from '../../lib/age';
 
 const IDS = `tiger-us-nasdaq100, tiger-us-sp500, kodex-us-sp500, tiger-us-dividend-dowjones, sol-us-dividend-dowjones, tiger-us-phil-semicon, kodex-200, rise-large-high-div10-tr, sol-korea-high-div, kodex-us-div-covered-call-active, kodex-200-target-weekly-cc, kodex-fin-high-div-top10-target-weekly-cc, kodex-200-ust-mixed50, ace-us-sp500-ust-mixed50-active, ace-us-nasdaq100-ust-mixed50-active, tiger-us-tech-top10-bond-mixed, tiger-us-sp500-ust-mixed50, kodex-samsung-skhynix-bond-mixed50, rise-samsung-skhynix-bond-mixed50, kodex-samsung-bond-mixed, kodex-aggregate-bond-aa-active, ace-us-30y-ust-active-h, tiger-short-msb, kodex-short-bond-plus, kodex-cd-rate-active, kodex-kofr-rate-active, kodex-money-market-active, tiger-money-market-active, kodex-tdf2050-active, voo, qqq, schd, jepi, tlt, sgov, soxl, kodex-kosdaq150, kodex-treasury-3y, kodex-treasury-10y-active, vti, spy, qqqm, ivv, jepq, bnd`
   .split(',').map((s) => s.trim());
@@ -82,6 +83,7 @@ describe('default scenario', () => {
     expect(profile.contributionGrowth).toBe(RECOMMENDATIONS.contributionGrowth.value);
     expect(options.retirementIncomeTaxRate).toBe(RECOMMENDATIONS.retirementIncomeTaxRate.value);
     expect(profile).toMatchObject({ currentAge: 35, retirementAge: 60, pensionStartAge: 60, endAge: 95 });
+    expect(manAge(profile.birthDate!, profile.startYear, profile.startMonth)).toBe(profile.currentAge);
   });
   it('parses and validates', () => {
     expect(parseScenario(JSON.parse(JSON.stringify(defaultScenario))).ok).toBe(true);

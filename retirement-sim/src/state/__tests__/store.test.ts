@@ -16,6 +16,26 @@ describe('store', () => {
     expect(useSimStore.getState().scenario.profile.currentAge).toBe(40);
     expect(useSimStore.getState().scenario.profile.endAge).toBe(defaultScenario.profile.endAge);
   });
+  it('setProfile with birthDate keeps currentAge in sync (만 나이 at the start month)', () => {
+    useSimStore.getState().setProfile({ birthDate: '1980-03-10' });
+    expect(useSimStore.getState().scenario.profile).toMatchObject({ birthDate: '1980-03-10', currentAge: 46 });
+    useSimStore.getState().setProfile({ startMonth: 4 });
+    expect(useSimStore.getState().scenario.profile.currentAge).toBe(47);
+    useSimStore.getState().setProfile({ birthDate: '2099-01-01' }); // invalid (future): keep the last valid age
+    expect(useSimStore.getState().scenario.profile.currentAge).toBe(47);
+    useSimStore.getState().setProfile({ birthDate: undefined });
+    expect(useSimStore.getState().scenario.profile.birthDate).toBeUndefined();
+    expect(useSimStore.getState().scenario.profile.currentAge).toBe(47);
+  });
+  it('replaceScenario derives currentAge from a valid birthDate; old data without it is kept as is', () => {
+    const s = { ...defaultScenario, profile: { ...defaultScenario.profile, birthDate: '1970-12-31', currentAge: 20 } };
+    useSimStore.getState().replaceScenario(s);
+    expect(useSimStore.getState().scenario.profile.currentAge).toBe(56);
+    const old = { ...defaultScenario, profile: { ...defaultScenario.profile, currentAge: 41 } };
+    delete old.profile.birthDate;
+    useSimStore.getState().replaceScenario(old);
+    expect(useSimStore.getState().scenario.profile.currentAge).toBe(41);
+  });
   it('upsertEtf stores diff for preset, resetEtf removes', () => {
     const p = ETF_PRESETS[0];
     useSimStore.getState().upsertEtf({ ...p, totalFee: p.totalFee + 0.01 });

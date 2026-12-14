@@ -77,6 +77,7 @@ function buildSchemas(bounded: boolean) {
   });
 
   const ProfileSchema = z.object({
+    birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD 형식이어야 합니다').optional(),
     currentAge: age,
     retirementAge: age,
     pensionStartAge: age,

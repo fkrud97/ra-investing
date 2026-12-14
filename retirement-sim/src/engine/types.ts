@@ -16,7 +16,8 @@ export interface Account { id:string; kind:AccountKind; label:string; subtype?:'
   isaCycleYears?:number; isaMaturityAction?:'toPension'|'toTaxable'; isaMaturityTargetId?:string;
   isaElapsedMonths?:number; initialIsaTaxableIncome?:number;
   initialBucket1?:number; initialBucket2?:number; pensionYearOffset?:number }
-export interface Profile { currentAge:number; retirementAge:number; pensionStartAge:number; endAge:number;
+/** birthDate: 선택(YYYY-MM-DD). 있으면 UI가 currentAge를 만 나이로 맞춘다. 엔진은 currentAge만 쓴다. */
+export interface Profile { birthDate?:string; currentAge:number; retirementAge:number; pensionStartAge:number; endAge:number;
   annualSalary:number; salaryGrowth:number; inflation:number; contributionGrowth:number;
   otherMonthlyIncomeReal:number; startYear:number; startMonth:number }
 export interface Options { reinvestDistributions:boolean; reinvestTaxRefund:boolean; refundTargetAccountId?:string;
