@@ -12,6 +12,12 @@ beforeEach(() => {
 });
 
 const card = (name: string) => screen.getByRole('region', { name });
+/** 개별 ETF 선택은 '직접 선택(고급)'을 펼쳐야 보인다. */
+const advancedSelects = (region: HTMLElement) => {
+  const toggle = within(region).getByRole('button', { name: '직접 선택(고급)' });
+  if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle);
+  return within(region).getAllByRole('combobox', { name: /ETF 직접 선택/ });
+};
 const acct = (id: string) => useSimStore.getState().scenario.accounts.find((a) => a.id === id)!;
 
 describe('AccountsTab', () => {
@@ -19,7 +25,7 @@ describe('AccountsTab', () => {
     render(<AccountsTab />);
     const dc = card('DC형 퇴직연금');
     const before = useSimStore.getState().scenario;
-    fireEvent.change(within(dc).getByLabelText('TIGER 미국나스닥100 비중'), { target: { value: '80' } });
+    fireEvent.change(within(dc).getByLabelText('나스닥100 비중'), { target: { value: '80' } });
     fireEvent.click(within(dc).getByRole('button', { name: '저장' }));
     expect(within(dc).getAllByText(/위험자산 한도/).length).toBeGreaterThan(0);
     expect(useSimStore.getState().scenario).toBe(before);
@@ -28,12 +34,12 @@ describe('AccountsTab', () => {
   it('applies the safe alternative (70/30) and then allows saving', () => {
     render(<AccountsTab />);
     const dc = card('DC형 퇴직연금');
-    fireEvent.change(within(dc).getByLabelText('TIGER 미국나스닥100 비중'), { target: { value: '80' } });
-    fireEvent.change(within(dc).getByLabelText('TIGER 미국S&P500 비중'), { target: { value: '20' } });
+    fireEvent.change(within(dc).getByLabelText('나스닥100 비중'), { target: { value: '80' } });
+    fireEvent.change(within(dc).getByLabelText('S&P500 비중'), { target: { value: '20' } });
     fireEvent.change(within(dc).getByLabelText('ACE 미국S&P500미국채혼합50액티브 비중'), { target: { value: '0' } });
     fireEvent.click(within(dc).getByRole('button', { name: '안전자산 대체안 적용' }));
     const w = (name: string) => Number((within(dc).getByLabelText(`${name} 비중`) as HTMLInputElement).value);
-    expect(w('TIGER 미국나스닥100') + w('TIGER 미국S&P500')).toBeCloseTo(70, 5);
+    expect(w('나스닥100') + w('S&P500')).toBeCloseTo(70, 5);
     expect(w('KODEX CD금리액티브(합성)')).toBeCloseTo(30, 5);
     fireEvent.click(within(dc).getByRole('button', { name: '저장' }));
     const saved = acct('dc');
@@ -44,12 +50,17 @@ describe('AccountsTab', () => {
   it('does not offer VOO (US-listed) in an ISA account ETF select', () => {
     render(<AccountsTab />);
     const isa = card('ISA(중개형)');
-    const select = within(isa).getAllByRole('combobox', { name: /종목/ })[0];
+    const select = advancedSelects(isa)[0];
     const names = within(select).getAllByRole('option').map((o) => o.textContent ?? '');
     expect(names.some((n) => n.includes('VOO'))).toBe(false);
     expect(names.some((n) => n.includes('069500'))).toBe(true);
-    const us = within(card('해외직투')).getAllByRole('combobox', { name: /종목/ })[0];
+    const us = advancedSelects(card('해외직투'))[0];
     expect(within(us).getAllByRole('option').some((o) => (o.textContent ?? '').includes('VOO'))).toBe(true);
+    // 대표 지수 선택: ISA의 S&P500은 국내 상장 대표 ETF로 저장된다.
+    const primary = within(isa).getAllByRole('combobox', { name: /종목/ })[0];
+    fireEvent.change(primary, { target: { value: 'tiger-us-sp500' } });
+    fireEvent.click(within(isa).getByRole('button', { name: '저장' }));
+    expect(acct('isa').holdings[0].etfId).toBe('tiger-us-sp500');
   });
 
   it('marks unverified presets with (미확인)', () => {
@@ -147,7 +158,7 @@ describe('AccountsTab', () => {
   it('excludes ETFs used in other rows from a row select', () => {
     render(<AccountsTab />);
     const us = card('해외직투');
-    const first = within(us).getAllByRole('combobox', { name: /종목/ })[0];
+    const first = advancedSelects(us)[0];
     const texts = within(first).getAllByRole('option').map((o) => o.textContent ?? '');
     expect(texts.some((t) => t.includes('SCHD'))).toBe(false);
     expect(texts.some((t) => t.includes('VOO'))).toBe(true);
@@ -174,7 +185,7 @@ describe('AccountsTab', () => {
 
   it('second row options exclude the first row ETF (and vice versa)', () => {
     render(<AccountsTab />);
-    const sels = within(card('해외직투')).getAllByRole('combobox', { name: /종목/ });
+    const sels = advancedSelects(card('해외직투'));
     const texts = (el: HTMLElement) => within(el).getAllByRole('option').map((o) => o.textContent ?? '');
     expect(texts(sels[1]).some((t) => t.includes('VOO'))).toBe(false);
     expect(texts(sels[1]).some((t) => t.includes('SCHD'))).toBe(true);
