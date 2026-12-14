@@ -85,11 +85,9 @@ export function CompositionSection({ accounts, etfs }: { accounts: Account[]; et
   const c = buildComposition(accounts, etfs);
   const { overall } = c;
   const caption =
-    overall.basis === 'balance'
-      ? '현재 초기 잔액 × 보유 비중으로 가중'
-      : overall.basis === 'contribution'
-        ? '모든 계좌의 초기 잔액이 0원이라 월 적립액으로 가중'
-        : '잔액과 적립액이 모두 0원이라 표시할 비중이 없습니다';
+    overall.basis === 'firstYear'
+      ? '1년 후 기준: 계좌별 (초기 잔액 + 월 적립액×12) × 보유 비중으로 가중'
+      : '잔액과 적립액이 모두 0원이라 표시할 비중이 없습니다';
   const total = overall.slices.reduce((s, x) => s + x.value, 0);
   if (accounts.length === 0) return null;
   return (
@@ -119,7 +117,7 @@ export function CompositionSection({ accounts, etfs }: { accounts: Account[]; et
           caption={caption}
           slices={overall.slices}
           size={148}
-          center={overall.basis === 'none' ? undefined : `${formatKrw(total)}${overall.basis === 'contribution' ? '/월' : ''}`}
+          center={overall.basis === 'none' ? undefined : `${formatKrw(total)}`}
         />
         <div className="grid gap-x-6 gap-y-5 border-t border-[var(--border)] pt-5 sm:grid-cols-2 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 2xl:grid-cols-3">
           {c.accounts.map((a) => (

@@ -9,7 +9,8 @@ export const OTHER_LABEL = '기타';
 export const OTHER_COLOR = 'var(--text-secondary)';
 
 export interface Slice { label: string; value: number; share: number; color: string }
-export type OverallBasis = 'balance' | 'contribution' | 'none';
+/** firstYear: 계좌별 (초기 잔액 + 월 적립액×12) — 잔액이 없는 새 계좌도 비중에 들어가도록 1년 후 기준으로 가중. */
+export type OverallBasis = 'firstYear' | 'none';
 
 export interface Composition {
   /** 첫 등장 순서의 라벨(비중 > 0) */
@@ -49,13 +50,12 @@ export function buildComposition(accounts: Account[], etfs: Map<string, Etf>): C
   const keep = new Set(order.length > MAX_SLICES ? order.slice(0, MAX_SLICES - 1) : order);
   const colorOf = (l: string) => (keep.has(l) ? `var(--series-${order.indexOf(l) + 1})` : OTHER_COLOR);
 
-  const totalBalance = accounts.reduce((s, a) => s + Math.max(0, a.initialBalance), 0);
-  const totalContribution = accounts.reduce((s, a) => s + Math.max(0, a.monthlyContribution), 0);
-  const basis: OverallBasis = totalBalance > 0 ? 'balance' : totalContribution > 0 ? 'contribution' : 'none';
+  const amountOf = (a: Account) => Math.max(0, a.initialBalance) + 12 * Math.max(0, a.monthlyContribution);
+  const basis: OverallBasis = accounts.some((a) => amountOf(a) > 0) ? 'firstYear' : 'none';
   const overallValues = new Map<string, number>();
   if (basis !== 'none') {
     accounts.forEach((a, i) => {
-      const amount = Math.max(0, basis === 'balance' ? a.initialBalance : a.monthlyContribution);
+      const amount = amountOf(a);
       for (const [l, w] of perAccount[i]) overallValues.set(l, (overallValues.get(l) ?? 0) + amount * w);
     });
   }

@@ -20,19 +20,20 @@ describe('buildComposition', () => {
     expect(us.slices[0].color).toBe('var(--series-2)'); // same entity, same colour in every donut
   });
 
-  it('overall weights by initial balance × weight (default: only the DC has a balance)', () => {
+  it('overall weights each account by initial balance + 12 months of contribution (1년 후 기준) × weight', () => {
     const { overall } = buildComposition(defaultScenario.accounts, etfs);
-    expect(overall.basis).toBe('balance');
-    expect(overall.slices.map((s) => [s.label, Math.round(s.share * 100)])).toEqual([
-      ['S&P500', 50], ['나스닥100', 20], ['ACE 미국S&P500미국채혼합50액티브', 30],
-    ]);
-    expect(overall.slices[0].value).toBe(10_000_000);
+    expect(overall.basis).toBe('firstYear');
+    // 일반(국내) 0 + 30만×12 = 360만, 전부 코스피200
+    expect(overall.slices.find((s) => s.label === '코스피200')!.value).toBe(3_600_000);
+    const total = overall.slices.reduce((t, x) => t + x.value, 0);
+    // 360만 + 360만 + 1,200만 + 600만 + (2,000만 + 300만) = 4,820만
+    expect(total).toBe(48_200_000);
   });
 
-  it('falls back to monthly contribution when every balance is 0; none when both are 0', () => {
+  it('contribution-only accounts still count; none when balance and contribution are both 0', () => {
     const a = [acc('a', [['kodex-200', 1]], 0, 300_000), acc('b', [['tiger-us-sp500', 1]], 0, 100_000)];
     const c = buildComposition(a, etfs);
-    expect(c.overall.basis).toBe('contribution');
+    expect(c.overall.basis).toBe('firstYear');
     expect(c.overall.slices.map((s) => [s.label, s.share])).toEqual([['코스피200', 0.75], ['S&P500', 0.25]]);
     expect(buildComposition([acc('z', [['kodex-200', 1]])], etfs).overall).toEqual({ basis: 'none', slices: [] });
   });
