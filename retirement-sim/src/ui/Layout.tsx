@@ -1,6 +1,8 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { exportScenarioJson, importScenarioJson } from '../state/persistence';
 import { useSimStore } from '../state/store';
+import { formatKrw } from '../lib/format';
+import { MoreMenu } from './components/MoreMenu';
 import { StatusIcon } from './components/WarningList';
 
 export interface TabDef { id: string; title: string }
@@ -26,6 +28,22 @@ function downloadJson(text: string, filename: string) {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+/** 현재 시나리오 요약 칩: 만 나이 · 은퇴 나이 · 목표 월 인출액(실질). 모바일은 짧게. */
+function ScenarioChips() {
+  const currentAge = useSimStore((s) => s.scenario.profile.currentAge);
+  const retirementAge = useSimStore((s) => s.scenario.profile.retirementAge);
+  const target = useSimStore((s) => s.scenario.options.targetMonthlyWithdrawalReal);
+  return (
+    <ul aria-label="현재 시나리오 요약" className="mt-0.5 flex flex-wrap gap-1.5">
+      <li className="badge">만 {currentAge}세</li>
+      <li className="badge">은퇴 {retirementAge}세</li>
+      <li className="badge">
+        <span className="hidden sm:inline">목표&nbsp;</span>월 {formatKrw(target)}(실질)
+      </li>
+    </ul>
+  );
 }
 
 export function Layout({ tabs, activeId, onSelect, children }: Props) {
@@ -66,22 +84,36 @@ export function Layout({ tabs, activeId, onSelect, children }: Props) {
     <div className="min-h-screen">
       <header className="border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-3 pb-1">
-            <h1 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">한국형 다계좌 ETF 은퇴 시뮬레이터</h1>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-[0.8125rem] text-[var(--text-secondary)]" aria-live="polite">
+          <div className="flex items-start justify-between gap-x-4 gap-y-2 pt-3 pb-1">
+            <div className="flex min-w-0 flex-col gap-1">
+              <h1 className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em]">한국형 다계좌 ETF 은퇴 시뮬레이터</h1>
+              <p className="hidden text-[0.8125rem] text-[var(--text-secondary)] sm:block">
+                계좌 배치와 ETF 선택에 따라 은퇴 자산·세금·월 인출액이 얼마나 달라지는지 계산합니다.
+              </p>
+              <ScenarioChips />
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="hidden text-[0.8125rem] text-[var(--text-secondary)] sm:inline" aria-live="polite">
                 {lastSavedAt === null ? '자동 저장' : `저장됨 ${formatTime(lastSavedAt)}`}
               </span>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => downloadJson(exportScenarioJson(useSimStore.getState().scenario), 'retirement-scenario.json')}
-              >
-                내보내기
-              </button>
-              <button type="button" className="btn btn-sm" onClick={() => fileRef.current?.click()}>
-                가져오기
-              </button>
+              <MoreMenu
+                note="앱 데이터를 지우면 시나리오가 사라집니다. JSON으로 백업해 두세요."
+                actions={[
+                  {
+                    id: 'export',
+                    label: '내보내기(JSON 백업)',
+                    onSelect: () => downloadJson(exportScenarioJson(useSimStore.getState().scenario), 'retirement-scenario.json'),
+                  },
+                  { id: 'import', label: '가져오기', returnFocus: false, onSelect: () => fileRef.current?.click() },
+                  {
+                    id: 'reset',
+                    label: '초기화',
+                    onSelect: () => {
+                      if (window.confirm('현재 시나리오를 예시 기본값으로 되돌릴까요?')) useSimStore.getState().resetToDefault();
+                    },
+                  },
+                ]}
+              />
               <input
                 ref={fileRef}
                 type="file"
@@ -91,15 +123,6 @@ export function Layout({ tabs, activeId, onSelect, children }: Props) {
                 tabIndex={-1}
                 onChange={(e) => void onImport(e.target.files?.[0])}
               />
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => {
-                  if (window.confirm('현재 시나리오를 예시 기본값으로 되돌릴까요?')) useSimStore.getState().resetToDefault();
-                }}
-              >
-                초기화
-              </button>
             </div>
           </div>
 

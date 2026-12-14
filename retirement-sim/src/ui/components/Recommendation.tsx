@@ -52,7 +52,7 @@ export function RecommendationNote({ label, value, rec, options, badge, applyTex
           <span key={o.text} className="inline-flex items-center gap-1.5">
             <span className={i === 0 ? 'font-medium' : 'text-[var(--text-secondary)]'}>{o.text}</span>
             {!same(value, o.value) && (
-              <button type="button" className="btn-text text-[0.8125rem]" aria-label={o.applyLabel} onClick={() => onApply(o.value)}>
+              <button type="button" className="btn-text text-[0.8125rem] max-sm:!items-center" aria-label={o.applyLabel} onClick={() => onApply(o.value)}>
                 {i === 0 ? applyText : '적용'}
               </button>
             )}

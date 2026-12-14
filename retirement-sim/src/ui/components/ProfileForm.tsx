@@ -196,7 +196,7 @@ export function ProfileForm({ profile: p, options: o, accounts, setProfile, setO
         </Group>
 
         <Group title="소득·물가">
-          <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+          <div className="grid grid-cols-2 items-end gap-x-3 gap-y-3">
             <NumberField label="연봉(세전)" suffix="원" step={1_000_000} value={p.annualSalary}
               onChange={(v) => setProfile({ annualSalary: v })} />
             <NumberField label="기타 월소득(부업·투잡·국민연금 등, 실질)" suffix="원" step={100_000} value={p.otherMonthlyIncomeReal}

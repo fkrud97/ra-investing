@@ -3,6 +3,7 @@ import type { AccountKind } from '../../engine';
 import { KIND_LABELS, KIND_ORDER, makeAccount } from '../../lib/accountDefaults';
 import { useEtfContext, useSimStore } from '../../state/store';
 import { AccountCard } from '../components/AccountCard';
+import { CompositionSection } from '../components/CompositionSection';
 import { PageHeader } from '../components/PageHeader';
 
 export function AccountsTab() {
@@ -41,6 +42,7 @@ export function AccountsTab() {
         description="계좌마다 잔액, 적립액, 보유 ETF 비중을 정합니다. 각 계좌의 ‘저장’을 눌러야 시뮬레이션에 반영됩니다."
         aside={<>현재 규제: <span className="font-medium text-[var(--text-primary)]">{regulation.label}</span></>}
       />
+      <CompositionSection accounts={scenario.accounts} etfs={etfs} />
       <section className="panel flex flex-wrap items-end gap-3 p-4" aria-label="계좌 추가">
         <div className="flex w-full flex-col gap-1 sm:w-64">
           <label htmlFor="new-account-kind" className="field-label">
